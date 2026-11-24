@@ -2,6 +2,8 @@
 
 *Forged for every day.* A fashion e-commerce platform for Bangladesh: customer storefront, admin panel, and a shared commerce core.
 
+**Live:** [Storefront](https://ferror-store.vercel.app) · [Admin panel](https://ferror-admin.vercel.app)
+
 Full plan: [`docs/Ferror-Project-Plan.pdf`](docs/Ferror-Project-Plan.pdf)
 
 ## Structure
@@ -11,6 +13,8 @@ Full plan: [`docs/Ferror-Project-Plan.pdf`](docs/Ferror-Project-Plan.pdf)
 | `apps/web` | Customer storefront (Next.js), port 3000 |
 | `apps/admin` | Admin panel (Next.js), port 3001 |
 | `packages/db` | Drizzle ORM schema, migrations, and DB client (PostgreSQL / Neon) |
+| `packages/auth` | Better Auth setup (email + password, staff roles) |
+| `packages/core` | Business rules: pricing, cart, checkout, stock, order status, BD locations |
 | `packages/ui` | Brand tokens (Tailwind v4 theme), logo, money helpers |
 | `brand/` | Logo source files (SVG) |
 | `docs/` | Project plan and decisions |
@@ -29,7 +33,23 @@ Database:
 npm run db:generate      # create a migration from schema changes
 npm run db:migrate       # apply migrations
 npm run db:studio        # browse data
+npm run db:seed          # demo catalog (add -- --reset to wipe first)
 ```
+
+First admin: open `http://localhost:3001/setup` in development to create the owner account. In production `/setup` needs a `SETUP_TOKEN` env var.
+
+Quality gates: `npm run typecheck`, `npm run lint`, `npm test`.
+
+## Deployment
+
+Two Vercel projects on the free tier, both built from `main`, sharing one Neon database:
+
+| Project | Root | URL | Env vars |
+|---|---|---|---|
+| `ferror-store` | `apps/web` | https://ferror-store.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
+| `ferror-admin` | `apps/admin` | https://ferror-admin.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL` |
+
+`REVALIDATE_SECRET` must match in both: the admin calls the storefront's `/api/revalidate` after catalog changes.
 
 ## Conventions
 
@@ -40,7 +60,12 @@ npm run db:studio        # browse data
 ## Roadmap
 
 - [x] **Phase 0:** monorepo, brand system, app shells, database schema v1, CI
-- [ ] **Phase 1:** auth, admin catalog and orders, storefront browse, cart, and COD checkout
+- [x] **Phase 1:** auth, admin catalog and orders, storefront browse, cart, and COD checkout
+  - Storefront: home, shop with filters, category and product pages, size/colour picker, bag, COD checkout with all 64 districts and Dhaka/outside delivery fees, order confirmation, customer sign-up/sign-in and order history, sitemap and robots
+  - Admin: role-based access (staff / manager / admin), dashboard stats, orders with status flow and printable invoice, products with size × colour variants and images, categories, inventory adjustments with a movement log, customers
+  - Core: atomic stock reservation (never oversells), restock on cancel/return, server-side pricing, `FR-YYMMDD-NNNN` order numbers
+  - Seed: 6 categories, 14 products, 160 variants
+  - Deployed to Vercel (storefront + admin) on Neon Postgres
 - [ ] **Phase 2:** SSLCommerz, bKash, Steadfast/Pathao, SMS, invoices, returns
 - [ ] **Phase 3:** coupons, reviews, wishlist, CMS, search, Bangla, reports
 - [ ] **Phase 4:** E2E tests, performance, SEO, analytics, launch
