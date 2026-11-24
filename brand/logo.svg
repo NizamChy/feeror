@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 248 44" role="img" aria-label="Ferror">
+  <g fill="none" stroke="#0E0E0E" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt">
+    <path d="M3 40 V3 H27 M3 20 H22"/>
+    <path d="M69 3 H45 V37 H69 M45 20 H65"/>
+    <path d="M87 40 V3 H101 A8.5 8.5 0 0 1 101 20 H87 M99 20 L112 40"/>
+    <path d="M129 40 V3 H143 A8.5 8.5 0 0 1 143 20 H129 M141 20 L154 40"/>
+    <ellipse cx="184" cy="20" rx="14" ry="17" stroke="#A4442A"/>
+    <path d="M217 40 V3 H231 A8.5 8.5 0 0 1 231 20 H217 M229 20 L242 40"/>
+  </g>
+</svg>

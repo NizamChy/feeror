@@ -1,0 +1,22 @@
+{
+  "name": "ferror",
+  "private": true,
+  "description": "Ferror: fashion e-commerce platform (storefront, admin, commerce core)",
+  "packageManager": "npm@12.2.1",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "npm run generate -w @ferror/db",
+    "db:migrate": "npm run migrate -w @ferror/db",
+    "db:studio": "npm run studio -w @ferror/db",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5"
+  }
+}

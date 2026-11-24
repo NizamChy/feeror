@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ferror">
+  <rect width="64" height="64" fill="#0E0E0E"/>
+  <path d="M21 50 V15 H44 M21 32 H39" fill="none" stroke="#F4F1EA" stroke-width="6"/>
+  <rect x="42" y="42" width="8" height="8" fill="#A4442A"/>
+</svg>

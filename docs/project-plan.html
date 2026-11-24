@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ferror — Project Plan</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --ink:#0E0E0E; --bone:#F4F1EA; --stone:#8A857C; --oxide:#A4442A; --iron:#2B2D2F; --line:#DDD8CE; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: .2px; }
+  h2 { font-size: 17pt; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); break-after: avoid; }
+  h2 .n { color: var(--oxide); margin-right: 8px; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; break-after: avoid; }
+  section { margin-bottom: 22px; }
+  .page-break { break-before: page; }
+  p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { background: var(--ink); color: var(--bone); text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #FAF8F4; }
+  ul { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #F1EEE7; padding: 1px 4px; }
+  pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #F7F5F0; border-left: 3px solid var(--oxide); padding: 10px 12px; white-space: pre-wrap; break-inside: avoid; }
+  .note { border-left: 3px solid var(--oxide); background: #FBF4F1; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; background: var(--ink); color: var(--bone); margin: -18mm -16mm 0; padding: 30mm 22mm; }
+  .cover .tag { color: var(--oxide); letter-spacing: 4px; font-size: 9pt; text-transform: uppercase; }
+  .cover h1 { font-size: 34pt; margin: 14px 0 6px; font-weight: 500; }
+  .cover .sub { color: #BDB7AC; font-size: 12pt; }
+  .cover .meta td { border: 0; color: #BDB7AC; padding: 3px 14px 3px 0; background: transparent !important; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sw { width: 112px; border: 1px solid var(--line); break-inside: avoid; }
+  .sw div { height: 56px; }
+  .sw p { margin: 0; padding: 6px 8px; font-size: 8.5pt; }
+  .phase { border: 1px solid var(--line); padding: 10px 12px; margin-bottom: 10px; break-inside: avoid; }
+  .phase .hd { display: flex; justify-content: space-between; font-weight: 600; }
+  .phase .hd span:last-child { color: var(--oxide); }
+  .toc li { margin: 4px 0; }
+  .muted { color: var(--stone); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <img src="../brand/logo-light.svg" style="width:220px">
+  </div>
+  <div>
+    <div class="tag">Project Plan &amp; Technical Specification</div>
+    <h1>Ferror — Fashion E-Commerce Platform</h1>
+    <p class="sub">Customer storefront, admin panel, and commerce backend for a Bangladesh-first clothing brand.</p>
+  </div>
+  <table class="meta">
+    <tr><td>Version</td><td>1.0</td></tr>
+    <tr><td>Date</td><td>24 November 2026</td></tr>
+    <tr><td>Owner</td><td>Nizam Chowdhury (GitHub: NizamChy)</td></tr>
+    <tr><td>Market</td><td>Bangladesh · BDT (৳)</td></tr>
+    <tr><td>Hosting</td><td>Free tier at launch, scales to paid when it needs to</td></tr>
+  </table>
+</div>
+
+<section class="page-break">
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li>Project overview &amp; goals</li>
+    <li>Key decisions</li>
+    <li>Brand identity</li>
+    <li>Technology stack</li>
+    <li>System architecture &amp; repository layout</li>
+    <li>Storefront features</li>
+    <li>Admin panel features</li>
+    <li>Database design</li>
+    <li>Bangladesh integrations: payments, courier, SMS</li>
+    <li>Security, performance &amp; SEO standards</li>
+    <li>Development phases &amp; timeline</li>
+    <li>Free-tier hosting &amp; cost plan</li>
+    <li>Quality, testing &amp; workflow</li>
+    <li>Risks &amp; mitigations</li>
+    <li>Launch checklist</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Project overview &amp; goals</h2>
+  <p><b>Ferror</b> is a premium, minimal clothing brand. The name comes from Latin <i>ferrum</i>, meaning iron: clothing built to last and worn with strength. The platform has three parts: a fast, editorial-style <b>storefront</b>; a full <b>admin panel</b> that runs the business without touching code; and a <b>commerce backend</b> that handles catalog, inventory, orders, payments, and delivery.</p>
+  <h3>Goals</h3>
+  <ul>
+    <li>A shopping experience on par with international fashion brands, mobile-first (most BD traffic is mobile).</li>
+    <li>Run everything from the admin panel: products, stock, orders, delivery, coupons, homepage content, staff.</li>
+    <li>Payment and delivery options Bangladeshi shoppers expect: Cash on Delivery, bKash, cards via SSLCommerz, and local couriers.</li>
+    <li>Launch at ৳0 per month on free tiers, with an architecture that grows without a rewrite.</li>
+    <li>Strong SEO and Core Web Vitals (Lighthouse 90+) so the store earns organic traffic.</li>
+  </ul>
+  <h3>Success metrics (first 6 months after launch)</h3>
+  <table>
+    <tr><th>Metric</th><th>Target</th></tr>
+    <tr><td>Mobile Lighthouse performance</td><td>≥ 90</td></tr>
+    <tr><td>Largest Contentful Paint (4G)</td><td>&lt; 2.5 s</td></tr>
+    <tr><td>Checkout conversion (cart → order)</td><td>≥ 35%</td></tr>
+    <tr><td>Admin: time to publish a product</td><td>&lt; 3 minutes</td></tr>
+    <tr><td>Uptime</td><td>≥ 99.5%</td></tr>
+  </table>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">02</span>Key decisions</h2>
+  <table>
+    <tr><th style="width:22%">Topic</th><th style="width:30%">Decision</th><th>Reasoning</th></tr>
+    <tr><td>Market</td><td>Bangladesh only, BDT (৳)</td><td>Focused payment, courier, and tax setup. International can come later.</td></tr>
+    <tr><td>Language</td><td>English UI at launch, built i18n-ready; Bangla added in Phase 3</td><td>Leading BD fashion brands use English UI. All strings go through <code>next-intl</code> from day one, so adding Bangla is a translation job, not a refactor.</td></tr>
+    <tr><td>Stack</td><td><b>Custom full-stack TypeScript</b>: Next.js storefront and admin, shared Drizzle/PostgreSQL data layer</td><td>Engines like Medusa need an always-on Node server plus Redis. On free tiers those servers sleep, so the first visitor waits 30–60 s, which costs sales. Next.js on Vercel runs serverless, is free, is fast at the edge, and gives full control over BD-specific flows. Earlier we leaned toward Medusa; the free-tier requirement changed that.</td></tr>
+    <tr><td>Design direction</td><td>Editorial minimalism (in the spirit of COS / Zara) with a warm, local palette</td><td>Large photography, generous whitespace, refined type. The look is premium without being cold.</td></tr>
+    <tr><td>Hosting</td><td>Free tier: Vercel, Neon, Cloudinary, Resend, Upstash</td><td>৳0 per month until traffic justifies paid plans.</td></tr>
+    <tr><td>Repository</td><td>Private GitHub repo <code>NizamChy/ferror</code>, Turborepo monorepo</td><td>One repo, shared code, one CI pipeline.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Brand identity</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Wordmark</h3>
+      <img src="../brand/logo.svg" style="width:100%;margin:10px 0">
+      <p class="muted">A custom geometric wordmark with wide tracking. The <span style="color:var(--oxide)">O</span> is drawn in Oxide, a nod to iron oxide (rust) and the meaning of the name.</p>
+    </div>
+    <div class="card">
+      <h3>Monogram</h3>
+      <img src="../brand/logo-mark.svg" style="width:90px;margin:10px 0">
+      <p class="muted">Used for the favicon, app icon, social avatar, and packaging stamp. An F with a single Oxide square.</p>
+    </div>
+  </div>
+  <h3>Colour palette</h3>
+  <div class="swatches">
+    <div class="sw"><div style="background:#0E0E0E"></div><p><b>Ink</b><br>#0E0E0E</p></div>
+    <div class="sw"><div style="background:#F4F1EA"></div><p><b>Bone</b><br>#F4F1EA</p></div>
+    <div class="sw"><div style="background:#A4442A"></div><p><b>Oxide</b> (accent)<br>#A4442A</p></div>
+    <div class="sw"><div style="background:#2B2D2F"></div><p><b>Iron</b><br>#2B2D2F</p></div>
+    <div class="sw"><div style="background:#8A857C"></div><p><b>Stone</b><br>#8A857C</p></div>
+  </div>
+  <h3>Typography</h3>
+  <table>
+    <tr><th>Role</th><th>Font</th><th>Usage</th></tr>
+    <tr><td>Display</td><td>Fraunces (Google Fonts)</td><td>Headlines, collection titles, editorial copy</td></tr>
+    <tr><td>Body / UI</td><td>Inter (Google Fonts)</td><td>Navigation, product data, buttons, admin panel</td></tr>
+    <tr><td>Bangla (Phase 3)</td><td>Hind Siliguri</td><td>Bangla UI text</td></tr>
+  </table>
+  <p><b>Tagline:</b> <i>Forged for every day.</i> &nbsp; <b>Voice:</b> confident, quiet, and precise. No exclamation-mark marketing.</p>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">04</span>Technology stack</h2>
+  <table>
+    <tr><th style="width:20%">Layer</th><th style="width:32%">Technology</th><th>Why</th></tr>
+    <tr><td>Language</td><td>TypeScript (strict)</td><td>One language across the stack, with end-to-end type safety</td></tr>
+    <tr><td>Storefront</td><td>Next.js 16 (App Router, React Server Components)</td><td>SSR/ISR for SEO; streaming; image optimisation; edge caching on Vercel</td></tr>
+    <tr><td>Admin panel</td><td>Next.js 16 (separate app)</td><td>Isolated deploy and auth surface; ships independently of the store</td></tr>
+    <tr><td>UI</td><td>Tailwind CSS v4, shadcn/ui (Radix), Framer Motion, Lucide icons</td><td>Accessible primitives, a design-token-driven theme, and smooth motion</td></tr>
+    <tr><td>Data / ORM</td><td>Drizzle ORM + drizzle-kit migrations</td><td>Typed SQL, lightweight, works on serverless and edge</td></tr>
+    <tr><td>Database</td><td>PostgreSQL on Neon (serverless, branching)</td><td>Relational integrity for orders and stock. Free tier: 0.5 GB</td></tr>
+    <tr><td>Auth</td><td>Better Auth (email/password, Google, phone OTP)</td><td>Self-hosted, role-based access (customer, staff, manager, admin)</td></tr>
+    <tr><td>Validation</td><td>Zod</td><td>Shared schemas for forms, server actions, and APIs</td></tr>
+    <tr><td>Server state</td><td>Server Actions + TanStack Query (admin tables)</td><td>Little client JS on the store; rich tables in admin</td></tr>
+    <tr><td>Media</td><td>Cloudinary</td><td>Upload, auto-crop, WebP/AVIF, responsive sizes</td></tr>
+    <tr><td>Search</td><td>PostgreSQL full-text + trigram (launch) → Meilisearch (later)</td><td>Free at launch; swap in a dedicated engine once the catalogue grows</td></tr>
+    <tr><td>Cache / rate limit</td><td>Upstash Redis</td><td>Rate-limits login, OTP, and checkout; caches hot data</td></tr>
+    <tr><td>Email</td><td>Resend + React Email</td><td>Branded transactional email (orders, shipping, password reset)</td></tr>
+    <tr><td>SMS</td><td>BD SMS gateway (e.g. BulkSMSBD / SSL Wireless)</td><td>Order confirmation and OTP. Charged per SMS.</td></tr>
+    <tr><td>Payments</td><td>COD, SSLCommerz, bKash Tokenized Checkout</td><td>Covers cards, mobile banking, and cash</td></tr>
+    <tr><td>Courier</td><td>Steadfast and Pathao APIs</td><td>Booking and tracking from the admin panel</td></tr>
+    <tr><td>Analytics</td><td>GA4, Meta Pixel + Conversions API, Vercel Analytics</td><td>Marketing attribution and Web Vitals</td></tr>
+    <tr><td>Monitoring</td><td>Sentry (free tier)</td><td>Error tracking on both apps</td></tr>
+    <tr><td>Monorepo / tooling</td><td>Turborepo, npm workspaces, ESLint, Prettier, Husky</td><td>Shared configs, cached builds</td></tr>
+    <tr><td>Testing</td><td>Vitest, Playwright</td><td>Unit tests for pricing/stock logic; end-to-end tests for checkout</td></tr>
+    <tr><td>CI/CD</td><td>GitHub Actions + Vercel preview deploys</td><td>Lint, type-check, and test on every PR, with a preview URL per PR</td></tr>
+  </table>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">05</span>System architecture &amp; repository layout</h2>
+<pre>
+        Customers (mobile / desktop)                  Staff
+                 │                                      │
+        ┌────────▼─────────┐                  ┌─────────▼────────┐
+        │  apps/web        │                  │  apps/admin      │
+        │  ferror.com      │                  │  admin.ferror.com│
+        │  Next.js (Vercel)│                  │  Next.js (Vercel)│
+        └───┬──────────┬───┘                  └───┬──────────┬───┘
+            │          │   packages/core (domain logic: cart,
+            │          │   pricing, stock, orders) · packages/db
+            ▼          ▼                          ▼          ▼
+     ┌──────────┐ ┌───────────┐  ┌───────────┐ ┌────────────┐
+     │ Neon     │ │ Upstash   │  │Cloudinary │ │ Resend/SMS │
+     │ Postgres │ │ Redis     │  │ images    │ │ notify     │
+     └──────────┘ └───────────┘  └───────────┘ └────────────┘
+            ▲
+            │ webhooks / IPN
+   SSLCommerz · bKash · Steadfast · Pathao
+</pre>
+<pre>
+ferror/
+├─ apps/
+│  ├─ web/            # customer storefront (Next.js)
+│  └─ admin/          # admin panel (Next.js)
+├─ packages/
+│  ├─ db/             # Drizzle schema, migrations, seed, client
+│  ├─ core/           # business logic: pricing, cart, stock, orders
+│  ├─ ui/             # shared components + brand tokens
+│  ├─ integrations/   # sslcommerz, bkash, steadfast, pathao, sms, email
+│  └─ config/         # tsconfig, eslint, tailwind presets
+├─ brand/             # logo files
+├─ docs/              # plan, ADRs, runbooks
+└─ .github/workflows/ # CI
+</pre>
+  <p><b>Principle:</b> the apps stay thin. All money, stock, and order rules live in <code>packages/core</code>, so storefront and admin can never disagree on a price or a stock count. Stock is reserved inside a database transaction (<code>SELECT … FOR UPDATE</code>) at order placement, so two people cannot buy the last item.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Storefront features</h2>
+  <div class="grid2">
+    <div class="card"><h3>Discovery</h3><ul>
+      <li>Editorial home: hero, new arrivals, featured collections, lookbook</li>
+      <li>Mega-menu: Men / Women / Unisex / Accessories</li>
+      <li>Category &amp; collection pages with filters (size, colour, price, fabric, fit) and sorting</li>
+      <li>Search with autocomplete and typo tolerance</li>
+      <li>Recently viewed and "you may also like"</li></ul></div>
+    <div class="card"><h3>Product page</h3><ul>
+      <li>Image gallery with zoom; model info ("model is 5'10", wears M")</li>
+      <li>Size and colour variant picker with live stock</li>
+      <li>Size guide (per category) and fit notes</li>
+      <li>Fabric and care, delivery and return info</li>
+      <li>Reviews with photos (verified buyers)</li>
+      <li>"Notify me" when out of stock</li></ul></div>
+    <div class="card"><h3>Cart &amp; checkout</h3><ul>
+      <li>Slide-out cart, persisted for guests and users</li>
+      <li>Guest checkout with phone number; optional account</li>
+      <li>BD address form: division → district → area</li>
+      <li>Delivery charge by zone (inside / outside Dhaka)</li>
+      <li>Coupons and free-shipping threshold</li>
+      <li>COD / bKash / card</li></ul></div>
+    <div class="card"><h3>Account</h3><ul>
+      <li>Login with email, Google, or phone OTP</li>
+      <li>Orders, live tracking, invoices (PDF)</li>
+      <li>Return/exchange requests</li>
+      <li>Wishlist, address book</li>
+      <li>Newsletter preferences</li></ul></div>
+  </div>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">07</span>Admin panel features</h2>
+  <table>
+    <tr><th style="width:22%">Module</th><th>Capabilities</th></tr>
+    <tr><td>Dashboard</td><td>Today's sales, orders, AOV, revenue chart, top products, low-stock alerts, pending orders</td></tr>
+    <tr><td>Products</td><td>Create/edit with variants (size × colour matrix), SKU and barcode, price and compare-at price, cost price, images by drag-and-drop, SEO fields, draft/scheduled/published, CSV bulk import/export</td></tr>
+    <tr><td>Categories &amp; collections</td><td>Nested categories, manual and rule-based collections (e.g. "tag = summer")</td></tr>
+    <tr><td>Inventory</td><td>Stock per variant, adjustment log with reasons, low-stock threshold, restock list</td></tr>
+    <tr><td>Orders</td><td>Status flow (Pending → Confirmed → Packed → Shipped → Delivered / Cancelled / Returned), phone-confirmation step for COD, invoice and packing-slip print, one-click courier booking, notes, timeline</td></tr>
+    <tr><td>Returns &amp; refunds</td><td>Approve/reject, restock, refund record (bKash/manual)</td></tr>
+    <tr><td>Customers</td><td>Profiles, order history, lifetime value, block list (fake-order protection)</td></tr>
+    <tr><td>Marketing</td><td>Coupons (%, fixed, free shipping, min order, usage limits, expiry), flash sales, abandoned carts</td></tr>
+    <tr><td>Content (CMS)</td><td>Homepage banners and sections, announcement bar, lookbook, static pages (About, Policies, FAQ)</td></tr>
+    <tr><td>Reviews</td><td>Moderate, reply, feature</td></tr>
+    <tr><td>Shipping</td><td>Zones and rates, courier credentials</td></tr>
+    <tr><td>Reports</td><td>Sales by day/product/category, payment-method split, CSV export</td></tr>
+    <tr><td>Staff &amp; roles</td><td>Admin, Manager, Staff, with granular permissions; audit log of every change</td></tr>
+    <tr><td>Settings</td><td>Store info, payment keys, tax/VAT, email/SMS templates</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Database design (core tables)</h2>
+  <table>
+    <tr><th style="width:26%">Domain</th><th>Tables</th></tr>
+    <tr><td>Identity</td><td><code>users</code>, <code>sessions</code>, <code>accounts</code>, <code>verifications</code>, <code>addresses</code>, <code>staff_roles</code></td></tr>
+    <tr><td>Catalog</td><td><code>categories</code> (self-referencing), <code>collections</code>, <code>collection_products</code>, <code>products</code>, <code>product_options</code> (Size, Colour), <code>product_variants</code> (sku, price, compare_at, stock), <code>product_images</code>, <code>size_guides</code></td></tr>
+    <tr><td>Shopping</td><td><code>carts</code>, <code>cart_items</code>, <code>wishlists</code>, <code>reviews</code></td></tr>
+    <tr><td>Orders</td><td><code>orders</code>, <code>order_items</code> (price snapshot), <code>order_events</code> (timeline), <code>payments</code>, <code>shipments</code>, <code>returns</code></td></tr>
+    <tr><td>Marketing</td><td><code>coupons</code>, <code>coupon_redemptions</code>, <code>banners</code>, <code>pages</code></td></tr>
+    <tr><td>Ops</td><td><code>inventory_movements</code>, <code>shipping_zones</code>, <code>settings</code>, <code>audit_logs</code></td></tr>
+  </table>
+  <p><b>Conventions:</b> money is stored as integer <b>poisha</b> (৳1 = 100), never as floats. IDs are UUIDv7 (sortable). Every table has <code>created_at</code> and <code>updated_at</code>. Order items snapshot name, variant, and price, so later product edits never change past orders.</p>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">09</span>Bangladesh integrations</h2>
+  <table>
+    <tr><th style="width:20%">Service</th><th style="width:20%">Phase</th><th>Notes</th></tr>
+    <tr><td>Cash on Delivery</td><td>1</td><td>Default method. Includes phone confirmation and fake-order safeguards (OTP above a set amount, block list).</td></tr>
+    <tr><td>SSLCommerz</td><td>2</td><td>Cards, mobile banking, and internet banking. The sandbox is free; a live account needs a trade licence and bank account. Payments are confirmed through IPN validation server-side, never trusted from the browser redirect.</td></tr>
+    <tr><td>bKash Tokenized Checkout</td><td>2</td><td>Needs a bKash merchant account. Uses the sandbox until approval.</td></tr>
+    <tr><td>Steadfast Courier</td><td>2</td><td>API booking from an order, status webhook, COD reconciliation</td></tr>
+    <tr><td>Pathao Courier</td><td>2</td><td>Alternative courier, using city/zone/area lookups</td></tr>
+    <tr><td>SMS gateway</td><td>2</td><td>OTP and order status. Pay per SMS (about ৳0.25–0.35 each).</td></tr>
+    <tr><td>Nagad</td><td>Later</td><td>Merchant onboarding takes longer. Customers can use it through SSLCommerz meanwhile.</td></tr>
+  </table>
+  <div class="note"><b>Business prerequisites (owner action):</b> a trade licence, a business bank account, and merchant applications for SSLCommerz and bKash. Start these early, because approval can take 2–4 weeks. Development continues on sandboxes in the meantime.</div>
+</section>
+
+<section>
+  <h2><span class="n">10</span>Security, performance &amp; SEO standards</h2>
+  <div class="grid2">
+    <div class="card"><h3>Security</h3><ul>
+      <li>OWASP Top 10 baseline; Zod validation on every input</li>
+      <li>Role-based access checked server-side on every admin action</li>
+      <li>Argon2/scrypt password hashing; httpOnly secure cookies</li>
+      <li>Rate limits on login, OTP, checkout, and coupons</li>
+      <li>Payment webhooks verified by signature and hash</li>
+      <li>Secrets in Vercel env vars only; none in git</li>
+      <li>Audit log for admin changes; daily DB backups (Neon PITR)</li></ul></div>
+    <div class="card"><h3>Performance &amp; SEO</h3><ul>
+      <li>Server Components; minimal client JS on the store</li>
+      <li>ISR for product and category pages; on-demand revalidation when admin edits</li>
+      <li>Cloudinary responsive images (AVIF/WebP), lazy-loaded</li>
+      <li>Product, Breadcrumb, and Organization JSON-LD</li>
+      <li>Dynamic sitemap, robots.txt, canonical URLs, Open Graph images</li>
+      <li>Clean slugs: <code>/p/oxford-cotton-shirt</code></li>
+      <li>Google Search Console and Merchant Center feed</li></ul></div>
+  </div>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">11</span>Development phases &amp; timeline</h2>
+  <div class="phase"><div class="hd"><span>Phase 0: Foundation</span><span>Week 1</span></div>
+    <ul><li>Monorepo (Turborepo), TypeScript, lint/format, CI</li><li>Brand tokens, Tailwind theme, logo, fonts</li><li>Storefront and admin app shells; Drizzle schema v1; Neon connection; seed data</li><li>Vercel projects with preview deploys</li></ul></div>
+  <div class="phase"><div class="hd"><span>Phase 1: Core commerce MVP</span><span>Weeks 2–5</span></div>
+    <ul><li>Auth (customer + staff roles)</li><li>Admin: products/variants/images, categories, inventory, orders</li><li>Store: home, listing with filters, product page, cart, checkout with COD, order confirmation email</li><li>Account: orders and addresses</li></ul></div>
+  <div class="phase"><div class="hd"><span>Phase 2: Payments &amp; delivery</span><span>Weeks 6–7</span></div>
+    <ul><li>SSLCommerz and bKash (sandbox → live)</li><li>Steadfast/Pathao booking and tracking</li><li>SMS OTP and notifications; invoices (PDF)</li><li>Returns and refunds flow</li></ul></div>
+  <div class="phase"><div class="hd"><span>Phase 3: Growth features</span><span>Weeks 8–9</span></div>
+    <ul><li>Coupons, flash sales, wishlist, reviews, back-in-stock alerts</li><li>Homepage CMS and banners, lookbook</li><li>Search autocomplete; Bangla language</li><li>Reports, staff permissions, audit log UI</li></ul></div>
+  <div class="phase"><div class="hd"><span>Phase 4: Launch hardening</span><span>Weeks 10–11</span></div>
+    <ul><li>Playwright E2E for checkout and admin flows; load test of checkout</li><li>Lighthouse/Web Vitals tuning, SEO audit, accessibility (WCAG AA)</li><li>Analytics and Pixel; Sentry; backups and runbook</li><li>Domain, SSL, production keys, soft launch → public launch</li></ul></div>
+  <p class="muted">The timeline assumes one full-time developer working with AI assistance. Merchant approvals (Phase 2) run in parallel with development.</p>
+</section>
+
+<section>
+  <h2><span class="n">12</span>Free-tier hosting &amp; cost plan</h2>
+  <table>
+    <tr><th>Service</th><th>Free tier</th><th>Upgrade trigger</th><th>Next tier</th></tr>
+    <tr><td>Vercel (web + admin)</td><td>Hobby: 100 GB bandwidth</td><td>Commercial use / traffic growth</td><td>Pro, about $20/mo</td></tr>
+    <tr><td>Neon Postgres</td><td>0.5 GB storage, autoscaling compute</td><td>Data &gt; 0.5 GB</td><td>Launch, about $19/mo</td></tr>
+    <tr><td>Cloudinary</td><td>25 credits/mo</td><td>Large catalogue / traffic</td><td>Plus, about $89/mo (or move to R2)</td></tr>
+    <tr><td>Upstash Redis</td><td>500K commands/mo</td><td>High traffic</td><td>Pay as you go</td></tr>
+    <tr><td>Resend</td><td>3,000 emails/mo</td><td>&gt; 100/day</td><td>$20/mo</td></tr>
+    <tr><td>Sentry</td><td>5K errors/mo</td><td>Rarely needed</td><td>—</td></tr>
+    <tr><td>Domain (.com)</td><td>—</td><td>Before launch</td><td>About ৳1,500/yr</td></tr>
+  </table>
+  <div class="note"><b>Note:</b> Vercel's Hobby plan is meant for non-commercial use. It is fine for development and soft launch. Once the store takes real orders, move to Pro (about $20/mo). The rest can stay free for a while.</div>
+</section>
+
+<section class="page-break">
+  <h2><span class="n">13</span>Quality, testing &amp; workflow</h2>
+  <ul>
+    <li><b>Git flow:</b> <code>main</code> is always deployable. Feature branches go through pull requests, with a Vercel preview URL for each PR.</li>
+    <li><b>Commits:</b> Conventional Commits (<code>feat:</code>, <code>fix:</code>, <code>chore:</code>…).</li>
+    <li><b>CI gates:</b> type-check, lint, unit tests, and build must pass before merge.</li>
+    <li><b>Tests:</b> unit tests for pricing, coupons, stock reservation, and order state machine; E2E tests for browse → cart → checkout and for admin product create → publish.</li>
+    <li><b>DB changes:</b> only through drizzle-kit migrations, tested on a Neon branch.</li>
+    <li><b>Docs:</b> an ADR for each major decision in <code>docs/adr/</code>; a deployment runbook.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">14</span>Risks &amp; mitigations</h2>
+  <table>
+    <tr><th>Risk</th><th>Mitigation</th></tr>
+    <tr><td>Fake COD orders</td><td>Phone confirmation step, OTP above a threshold, block list, courier fraud-check API</td></tr>
+    <tr><td>Overselling stock</td><td>Transactional stock reservation; release on cancel or timeout</td></tr>
+    <tr><td>Payment success but order not updated</td><td>Server-side IPN validation, idempotent webhook handlers, reconciliation job</td></tr>
+    <tr><td>Merchant approval delays</td><td>Launch with COD first; sandbox integrations ready in advance</td></tr>
+    <tr><td>Free-tier limits hit</td><td>Usage alerts; documented upgrade path (section 12)</td></tr>
+    <tr><td>Slow images on mobile data</td><td>Cloudinary auto-format, responsive sizes, blur placeholders</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">15</span>Launch checklist</h2>
+  <ul>
+    <li>☐ Domain connected; HTTPS; www → apex redirect</li>
+    <li>☐ Production keys: SSLCommerz, bKash, courier, SMS, Resend</li>
+    <li>☐ Policies published: Privacy, Terms, Returns &amp; Exchange, Shipping</li>
+    <li>☐ At least 30 products with full photography and size guides</li>
+    <li>☐ Test orders end-to-end for each payment method and courier</li>
+    <li>☐ GA4, Meta Pixel, Search Console, sitemap submitted</li>
+    <li>☐ Sentry alerts; DB backup verified by a test restore</li>
+    <li>☐ Staff accounts and roles; admin 2FA enabled</li>
+    <li>☐ Lighthouse ≥ 90 on home, listing, and product pages (mobile)</li>
+  </ul>
+  <p style="margin-top:30px;text-align:center"><img src="../brand/logo.svg" style="width:140px"><br><span class="muted">Forged for every day.</span></p>
+</section>
+
+</body>
+</html>
