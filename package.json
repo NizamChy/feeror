@@ -17,7 +17,8 @@
     "db:studio": "npm run studio -w @ferror/db",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\"",
     "db:seed": "npm run seed -w @ferror/db --",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "seed:demo": "node packages/auth/scripts/seed-demo.ts"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

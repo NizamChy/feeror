@@ -4,6 +4,19 @@
 
 **Live:** [Storefront](https://ferror-store.vercel.app) · [Admin panel](https://ferror-admin.vercel.app)
 
+### Demo accounts
+
+One-click buttons on both sign-in pages. Password for all: `ferror-demo-2026`
+
+| Role | Email | Where |
+|---|---|---|
+| Owner (admin) | owner@ferror.demo | Admin panel |
+| Manager | manager@ferror.demo | Admin panel |
+| Staff | staff@ferror.demo | Admin panel |
+| Customer | customer@ferror.demo | Storefront |
+
+Recreate them with `npm run seed:demo`. Remove them before a real launch: anyone can sign in with these.
+
 Full plan: [`docs/Ferror-Project-Plan.pdf`](docs/Ferror-Project-Plan.pdf)
 
 ## Structure

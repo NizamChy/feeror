@@ -5,3 +5,4 @@ export * from "./phone.ts";
 export * from "./pricing.ts";
 export * from "./slug.ts";
 export * from "./order-status.ts";
+export * from "./demo.ts";

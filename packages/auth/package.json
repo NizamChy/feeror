@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@ferror/db": "*",
-    "better-auth": "^1.7.28"
+    "better-auth": "^1.7.28",
+    "@ferror/core": "*"
   },
   "devDependencies": {
     "@types/node": "^22",
