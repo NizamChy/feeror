@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
 
+# Production builds run on Vercel, which holds the database and auth secrets.
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,4 +18,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm run build
+      - run: npm test
