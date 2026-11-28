@@ -91,7 +91,10 @@ export function HeroRail({ items }: { items: RailItem[] }) {
             </li>
           ))}
         </ul>
-        <div aria-hidden className="mx-auto -mt-12 h-6 w-[80%] rounded-[50%] bg-ink/[.06] blur-xl" />
+        <div
+          aria-hidden
+          className="mx-auto -mt-12 h-6 w-[80%] rounded-[50%] bg-ink/[.06] blur-xl"
+        />
       </div>
 
       {current && (

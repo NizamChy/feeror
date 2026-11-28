@@ -158,7 +158,13 @@ export function CheckoutForm({
             <li key={i.variantId} className="flex gap-3 text-sm">
               <div className="relative h-20 w-16 shrink-0 rounded-lg bg-canvas">
                 {i.image && (
-                  <Image src={i.image} alt="" fill sizes="64px" className="rounded-lg object-cover" />
+                  <Image
+                    src={i.image}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="rounded-lg object-cover"
+                  />
                 )}
                 <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-surface">
                   {i.quantity}
