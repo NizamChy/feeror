@@ -43,7 +43,7 @@ export function HeroRail({ items }: { items: RailItem[] }) {
         </div>
 
         <ul
-          className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto px-6 gap-3 pt-[2px] sm:px-10 lg:justify-center"
+          className="no-scrollbar relative flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-6 pt-[2px] pb-8 sm:px-10 lg:justify-center"
           aria-label="Garments on the rail"
         >
           {items.map((item, i) => (
@@ -91,11 +91,14 @@ export function HeroRail({ items }: { items: RailItem[] }) {
             </li>
           ))}
         </ul>
-        <div aria-hidden className="mx-auto -mt-4 h-6 w-[80%] rounded-[50%] bg-ink/[.06] blur-xl" />
+        <div
+          aria-hidden
+          className="mx-auto -mt-12 h-6 w-[80%] rounded-[50%] bg-ink/[.06] blur-xl"
+        />
       </div>
 
       {current && (
-        <div className="mx-auto max-w-xl px-4 pt-6 pb-14 text-center md:pb-20" aria-live="polite">
+        <div className="mx-auto max-w-xl px-4 pt-5 pb-14 text-center md:pb-20" aria-live="polite">
           <div key={current.slug} className="animate-fade-up">
             <p className="font-display text-2xl">{current.title}</p>
             <p className="mt-1.5 text-sm text-stone">
