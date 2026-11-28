@@ -3,18 +3,16 @@
  * Usage: npm run db:seed            (skips if products already exist)
  *        npm run db:seed -- --reset (deletes catalogue + orders first)
  */
-import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
-import { CATEGORIES, COLOURS, PRODUCTS, slugify } from "./seed-data.ts";
-import { illustration } from "./illustrations.ts";
+import { insertProduct } from "./insert-product.ts";
+import { CATEGORIES, KIDS_PRODUCTS, KIDS_SIZE_GUIDE, PRODUCTS } from "./seed-data.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 config({ path: resolve(root, ".env"), quiet: true });
 
 const { db, schema, sql } = await import("../src/index.ts");
-
 
 async function main() {
   const reset = process.argv.includes("--reset");
@@ -32,7 +30,7 @@ async function main() {
   const cats = await db.insert(schema.categories).values(CATEGORIES).returning();
   const catId = (slug: string) => cats.find((c) => c.slug === slug)!.id;
 
-  const [tops, bottoms] = await db
+  const [tops, bottoms, kids] = await db
     .insert(schema.sizeGuides)
     .values([
       {
@@ -66,70 +64,19 @@ async function main() {
         },
         notes: "Waist is measured at the waistband, relaxed.",
       },
+      KIDS_SIZE_GUIDE,
     ])
     .returning();
 
-  const outDirs = ["apps/web/public/seed", "apps/admin/public/seed"].map((d) => resolve(root, d));
-  for (const d of outDirs) mkdirSync(d, { recursive: true });
-
-  let n = 0;
-  for (const p of PRODUCTS) {
-    n++;
-    const slug = slugify(p.title) + (p.gender === "women" ? "-women" : "");
-    const [product] = await db
-      .insert(schema.products)
-      .values({
-        title: p.title,
-        slug,
-        description: p.description,
-        categoryId: catId(p.category),
-        sizeGuideId: p.guide === "tops" ? tops!.id : bottoms!.id,
-        gender: p.gender,
-        status: "active",
-        fabric: p.fabric,
-        care: "Machine wash cold with similar colours. Do not tumble dry. Warm iron.",
-        fitNote: p.fit,
-        tags: [p.category, p.gender],
-        // stagger createdAt so "new in" ordering is stable
-        createdAt: new Date(Date.now() - n * 3600_000),
-      })
-      .returning();
-
-    await db.insert(schema.productOptions).values([
-      { productId: product!.id, name: "Size", values: p.sizes, position: 0 },
-      { productId: product!.id, name: "Colour", values: p.colours, position: 1 },
-    ]);
-
-    const variants = p.colours.flatMap((colour, ci) =>
-      p.sizes.map((size, si) => ({
-        productId: product!.id,
-        sku: `FR-${p.code}-${size}-${colour.slice(0, 3).toUpperCase()}`,
-        options: { Size: size, Colour: colour },
-        price: p.price * 100,
-        compareAtPrice: p.compareAt ? p.compareAt * 100 : null,
-        costPrice: Math.round(p.price * 0.45) * 100,
-        // deterministic, with a few sold-out sizes
-        stock: (n * 7 + ci * 5 + si * 3) % 13 === 0 ? 0 : ((n * 7 + ci * 5 + si * 3) % 13) + 2,
-      })),
+  const all = [...PRODUCTS, ...KIDS_PRODUCTS];
+  const guideId = { tops: tops!.id, bottoms: bottoms!.id, kids: kids!.id };
+  for (const [i, p] of all.entries()) {
+    await insertProduct(
+      db,
+      p,
+      { categoryId: catId(p.category), sizeGuideId: guideId[p.guide] },
+      i + 1,
     );
-    await db.insert(schema.productVariants).values(variants);
-
-    const images = p.colours.flatMap((colour, ci) =>
-      [false, true].map((alt, ai) => {
-        const file = `${slug}-${slugify(colour)}${alt ? "-alt" : ""}.svg`;
-        const svg = illustration(p.kind, COLOURS[colour] ?? "#888", alt);
-        for (const d of outDirs) writeFileSync(resolve(d, file), svg);
-        return {
-          productId: product!.id,
-          colour,
-          url: `/seed/${file}`,
-          alt: `${p.title} in ${colour}`,
-          position: ci * 2 + ai,
-        };
-      }),
-    );
-    await db.insert(schema.productImages).values(images);
-    console.log(`✓ ${p.title} (${variants.length} variants)`);
   }
 
   const [collection] = await db
@@ -144,11 +91,11 @@ async function main() {
     where: (pr, { inArray }) =>
       inArray(pr.slug, ["fleece-hoodie", "utility-overshirt", "heavyweight-essential-tee"]),
   });
-  await db.insert(schema.collectionProducts).values(
-    winter.map((w, i) => ({ collectionId: collection!.id, productId: w.id, position: i })),
-  );
+  await db
+    .insert(schema.collectionProducts)
+    .values(winter.map((w, i) => ({ collectionId: collection!.id, productId: w.id, position: i })));
 
-  console.log(`Seeded ${CATEGORIES.length} categories and ${PRODUCTS.length} products.`);
+  console.log(`Seeded ${CATEGORIES.length} categories and ${all.length} products.`);
 }
 
 await main();

@@ -143,8 +143,12 @@ export async function getCategoryBySlug(slug: string) {
   });
 }
 
-/** Distinct sizes and colours present on active products (for filters). */
-export async function listFilterValues() {
+/** Distinct sizes and colours on active products, scoped to a category or department (for filters). */
+export async function listFilterValues(scope: { categorySlug?: string; gender?: Gender } = {}) {
+  const where = [eq(products.status, "active"), eq(productVariants.isActive, true)];
+  if (scope.categorySlug) where.push(eq(categories.slug, scope.categorySlug));
+  if (scope.gender)
+    where.push(or(eq(products.gender, scope.gender), eq(products.gender, "unisex"))!);
   const rows = await db
     .select({
       size: sql<string | null>`${productVariants.options}->>'Size'`,
@@ -152,10 +156,13 @@ export async function listFilterValues() {
     })
     .from(productVariants)
     .innerJoin(products, eq(products.id, productVariants.productId))
-    .where(and(eq(products.status, "active"), eq(productVariants.isActive, true)));
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(...where));
   const order = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
   const sizes = [...new Set(rows.map((r) => r.size).filter((s): s is string => !!s))].sort(
-    (a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b),
+    (a, b) =>
+      (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) ||
+      a.localeCompare(b, "en", { numeric: true }),
   );
   const colours = [...new Set(rows.map((r) => r.colour).filter((c): c is string => !!c))].sort();
   return { sizes, colours };

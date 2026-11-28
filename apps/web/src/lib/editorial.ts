@@ -22,6 +22,7 @@ export const photo = {
   linen: u("photo-1764298493197-a1c1cce57800"),
   womenWhite: u("photo-1636153279424-cb5d1e00f5a2"),
   folded: u("photo-1760013531865-89ff324f83a6", 1600),
+  kids: u("photo-1686823939646-69f76240e778"),
 };
 
 /** One photo per category slug; unknown categories fall back to the rack. */
@@ -32,6 +33,7 @@ export const categoryPhoto: Record<string, string> = {
   trousers: photo.womenTrousers,
   kurti: photo.kurti,
   outerwear: photo.jacket,
+  kids: photo.kids,
 };
 
 export const photoFor = (slug: string) => categoryPhoto[slug] ?? photo.rack;
@@ -58,4 +60,5 @@ export const EDITORIAL_CREDITS = [
   { id: "photo-1622519407650-3df9883f76a5", name: "behrouz sasani", username: "behrouzsasani" },
   { id: "photo-1580651214613-f4692d6d138f", name: "Vladimir Fedotov", username: "fedotov_vs" },
   { id: "photo-1760013531865-89ff324f83a6", name: "Katya Azimova", username: "_katishna_" },
+  { id: "photo-1686823939646-69f76240e778", name: "MiPhotography", username: "miphotography" },
 ];

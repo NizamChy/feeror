@@ -2,7 +2,7 @@
 
 import { Heart, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useWishlist } from "@/lib/wishlist";
 
@@ -30,7 +30,10 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
 
 export function NavLink({ href, label }: { href: string; label: string }) {
   const pathname = usePathname();
-  const active = href.split("?")[0] === pathname && !href.includes("?");
+  const gender = useSearchParams().get("gender");
+  const [path, query] = href.split("?");
+  const active =
+    path === pathname && (new URLSearchParams(query).get("gender") ?? null) === gender;
   return (
     <Link
       href={href}

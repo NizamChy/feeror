@@ -6,14 +6,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { illustration } from "./illustrations.ts";
-import { COLOURS, PRODUCTS, slugify } from "./seed-data.ts";
+import { COLOURS, KIDS_PRODUCTS, PRODUCTS, slugify } from "./seed-data.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const outDirs = ["apps/web/public/seed", "apps/admin/public/seed"].map((d) => resolve(root, d));
 for (const d of outDirs) mkdirSync(d, { recursive: true });
 
 let count = 0;
-for (const p of PRODUCTS) {
+for (const p of [...PRODUCTS, ...KIDS_PRODUCTS]) {
   const slug = slugify(p.title) + (p.gender === "women" ? "-women" : "");
   for (const colour of p.colours) {
     for (const alt of [false, true]) {

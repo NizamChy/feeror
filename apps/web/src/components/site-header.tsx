@@ -19,6 +19,7 @@ const nav = [
   { label: "New in", href: "/shop" },
   { label: "Men", href: "/shop?gender=men" },
   { label: "Women", href: "/shop?gender=women" },
+  { label: "Kids", href: "/c/kids" },
   { label: "Panjabi", href: "/c/panjabi" },
   { label: "Outerwear", href: "/c/outerwear" },
 ];

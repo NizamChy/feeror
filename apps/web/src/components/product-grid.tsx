@@ -35,7 +35,7 @@ export async function ProductGrid({
 
   const [products, values] = await Promise.all([
     cachedProducts({ categorySlug, gender, size, colour, q, sort }),
-    cachedFilterValues(),
+    cachedFilterValues({ categorySlug, gender }),
   ]);
 
   const href = (patch: Record<string, string | undefined>) => {
@@ -48,7 +48,7 @@ export async function ProductGrid({
 
   const active = [
     gender && {
-      label: gender === "men" ? "Men" : gender === "women" ? "Women" : gender,
+      label: { men: "Men", women: "Women", kids: "Kids", unisex: "Unisex" }[gender],
       clear: { gender: undefined },
     },
     size && { label: `Size ${size}`, clear: { size: undefined } },
@@ -78,7 +78,7 @@ export async function ProductGrid({
           <Link href={href({ gender: undefined })} className="chip" data-active={!gender}>
             All
           </Link>
-          {(["men", "women"] as const).map((g) => (
+          {(["men", "women", "kids"] as const).map((g) => (
             <Link
               key={g}
               href={href({ gender: g })}

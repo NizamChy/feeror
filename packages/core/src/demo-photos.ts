@@ -28,18 +28,18 @@ const PHOTOS: Record<string, [primary: string, detail: string]> = {
     "photo-1687435026387-b076d1d8bed3",
   ],
   "heavyweight-essential-tee-black": [
-    "photo-1666358777322-a25eda95848f",
     "photo-1654570818480-54524bf0186b",
+    "photo-1666358070731-f5bd1ef7d17b",
   ],
   "heavyweight-essential-tee-bone": [
-    "photo-1654432006171-734d9101075d",
-    "photo-1618677603544-51162346e165",
+    "photo-1618677603286-0ec56cb6e1b5",
+    "photo-1668959843026-1a3af00607ab",
   ],
   "heavyweight-essential-tee-oxide": [
     "photo-1632799442159-42bb99708e37",
-    "photo-1705944910791-887c4ed535c8",
+    "photo-1647268924096-5b8655ca6856",
   ],
-  "pocket-tee-iron": ["photo-1656060939876-3de7d1af1f72", "photo-1624140499485-ce333df1056e"],
+  "pocket-tee-iron": ["photo-1624140499485-ce333df1056e", "photo-1778759335272-2aea6c337a63"],
   "pocket-tee-white": ["photo-1722310752951-4d459d28c678", "photo-1661181475147-bbd20ef65781"],
   "classic-cotton-panjabi-white": [
     "photo-1734418038517-ffc3a6a6751f",
@@ -113,9 +113,9 @@ const PHOTOS: Record<string, [primary: string, detail: string]> = {
     "photo-1669199527901-adc5c7e3b1b4",
     "photo-1693988120181-09bd14e2598a",
   ],
-  "fleece-hoodie-black": ["photo-1757495404191-e94ed7e70046", "photo-1513789181297-6f2ec112c0bc"],
-  "fleece-hoodie-iron": ["photo-1746971054333-8b9610b397a5", "photo-1635105864405-3e75f624d8aa"],
-  "fleece-hoodie-oxide": ["photo-1578768079052-aa76e52ff62e", "photo-1595711352116-8aeb93a46d45"],
+  "fleece-hoodie-black": ["photo-1614214191247-5b2d3a734f1b", "photo-1647797819874-f51a8a8fc5c0"],
+  "fleece-hoodie-iron": ["photo-1746971054333-8b9610b397a5", "photo-1742392133846-a8b416e81661"],
+  "fleece-hoodie-oxide": ["photo-1578768079052-aa76e52ff62e", "photo-1697681841187-2b59aa9aecf3"],
   "utility-overshirt-olive": [
     "photo-1741675122761-1f60833ad64d",
     "photo-1687102923144-325062a1087a",
@@ -124,6 +124,22 @@ const PHOTOS: Record<string, [primary: string, detail: string]> = {
     "photo-1612301974684-dbe0dd57373b",
     "photo-1651493284271-e35f7847c968",
   ],
+  "kids-cotton-tee-white": ["photo-1749828989371-c005cc957849", "photo-1629710492334-8e990dcf66b8"],
+  "kids-cotton-tee-sky": ["photo-1764724782711-d2c2993bddf1", "photo-1765795023462-691b7b03e226"],
+  "kids-panjabi-white": ["photo-1611949341310-61649ecb5144", "photo-1727798450911-4f99a48cd03b"],
+  "kids-panjabi-navy": ["photo-1714062453724-cd4a0e9f0831", "photo-1654363761792-5a9e1a562104"],
+  "kids-fleece-hoodie-black": ["photo-1555895417-90b96a0485b5", "photo-1607454317530-68f30190f520"],
+  "kids-fleece-hoodie-olive": [
+    "photo-1772308548970-b1a68dee93a7",
+    "photo-1616692994673-2feb09ac5770",
+  ],
+  "girls-cotton-frock-oxide": [
+    "photo-1578897367107-2828e351c8a8",
+    "photo-1578897366846-358bb1c2412a",
+  ],
+  "girls-cotton-frock-sky": ["photo-1759313560250-3bb4bc1d10bc", "photo-1562438995-20c8bc11d4a9"],
+  "kids-joggers-khaki": ["photo-1607454317233-28962e07083a", "photo-1698097574794-d02addabbad9"],
+  "kids-joggers-navy": ["photo-1735937105078-027e78c88147", "photo-1794435472777-5c7d2b986329"],
 };
 
 export type PhotoCredit = { id: string; name: string; username: string };
@@ -180,39 +196,14 @@ export const DEMO_PHOTO_CREDITS: PhotoCredit[] = [
     username: "alihadadikia",
   },
   {
-    id: "photo-1666358777322-a25eda95848f",
-    name: "Or Hakim",
-    username: "orhakim",
-  },
-  {
     id: "photo-1654570818480-54524bf0186b",
     name: "Redicul Pict",
     username: "rdcl",
   },
   {
-    id: "photo-1654432006171-734d9101075d",
-    name: "Or Hakim",
-    username: "orhakim",
-  },
-  {
-    id: "photo-1618677603544-51162346e165",
-    name: "Mediamodifier",
-    username: "mediamodifier",
-  },
-  {
     id: "photo-1632799442159-42bb99708e37",
     name: "Aedrian Salazar",
     username: "aedrian",
-  },
-  {
-    id: "photo-1705944910791-887c4ed535c8",
-    name: "Sofia Martianova",
-    username: "apriliel",
-  },
-  {
-    id: "photo-1656060939876-3de7d1af1f72",
-    name: "Abdullah Arain",
-    username: "abdullaharain",
   },
   {
     id: "photo-1624140499485-ce333df1056e",
@@ -410,34 +401,14 @@ export const DEMO_PHOTO_CREDITS: PhotoCredit[] = [
     username: "nikutm",
   },
   {
-    id: "photo-1757495404191-e94ed7e70046",
-    name: "Dev Benjamin",
-    username: "dev_irl",
-  },
-  {
-    id: "photo-1513789181297-6f2ec112c0bc",
-    name: "JC Gellidon",
-    username: "jcgellidon",
-  },
-  {
     id: "photo-1746971054333-8b9610b397a5",
     name: "Ivan Prokhorov",
     username: "prokhorov",
   },
   {
-    id: "photo-1635105864405-3e75f624d8aa",
-    name: "mintosko",
-    username: "mintosko",
-  },
-  {
     id: "photo-1578768079052-aa76e52ff62e",
     name: "Ali Saadat",
     username: "camsaadat",
-  },
-  {
-    id: "photo-1595711352116-8aeb93a46d45",
-    name: "Ernesto Leon",
-    username: "thekidflame",
   },
   {
     id: "photo-1741675122761-1f60833ad64d",
@@ -458,6 +429,151 @@ export const DEMO_PHOTO_CREDITS: PhotoCredit[] = [
     id: "photo-1651493284271-e35f7847c968",
     name: "Brock Wegner",
     username: "isthatbrock",
+  },
+  {
+    id: "photo-1666358070731-f5bd1ef7d17b",
+    name: "Or Hakim",
+    username: "orhakim",
+  },
+  {
+    id: "photo-1618677603286-0ec56cb6e1b5",
+    name: "Mediamodifier",
+    username: "mediamodifier",
+  },
+  {
+    id: "photo-1668959843026-1a3af00607ab",
+    name: "Will Breen",
+    username: "willbreen",
+  },
+  {
+    id: "photo-1647268924096-5b8655ca6856",
+    name: "Michelle Toh",
+    username: "michelleesmeetoh",
+  },
+  {
+    id: "photo-1614214191247-5b2d3a734f1b",
+    name: "Sonny Mauricio",
+    username: "northernstatemedia",
+  },
+  {
+    id: "photo-1647797819874-f51a8a8fc5c0",
+    name: "MEHRAX",
+    username: "mehrax",
+  },
+  {
+    id: "photo-1742392133846-a8b416e81661",
+    name: "Anastasiia Polishchuk",
+    username: "polishuchka",
+  },
+  {
+    id: "photo-1697681841187-2b59aa9aecf3",
+    name: "Yianni Mathioudakis",
+    username: "yiannifive",
+  },
+  {
+    id: "photo-1778759335272-2aea6c337a63",
+    name: "Husien Bisky",
+    username: "husien_bisky1",
+  },
+  {
+    id: "photo-1749828989371-c005cc957849",
+    name: "Giu Vicente",
+    username: "giuvicente",
+  },
+  {
+    id: "photo-1629710492334-8e990dcf66b8",
+    name: "Potters Media",
+    username: "pottersmedia",
+  },
+  {
+    id: "photo-1764724782711-d2c2993bddf1",
+    name: "Superr",
+    username: "superr",
+  },
+  {
+    id: "photo-1765795023462-691b7b03e226",
+    name: "Aarón Blanco Tejedor",
+    username: "the_meaning_of_love",
+  },
+  {
+    id: "photo-1611949341310-61649ecb5144",
+    name: "Brayan Espitia",
+    username: "espitiaba",
+  },
+  {
+    id: "photo-1727798450911-4f99a48cd03b",
+    name: "Wafiq Raza",
+    username: "wafiqraza",
+  },
+  {
+    id: "photo-1714062453724-cd4a0e9f0831",
+    name: "Faiaz Elahi",
+    username: "faiaz_elahi",
+  },
+  {
+    id: "photo-1654363761792-5a9e1a562104",
+    name: "Ashish Mughal",
+    username: "ashishmughal",
+  },
+  {
+    id: "photo-1555895417-90b96a0485b5",
+    name: "Taylor Smith",
+    username: "whoistaylorsmith",
+  },
+  {
+    id: "photo-1607454317530-68f30190f520",
+    name: "Nathan Dumlao",
+    username: "nate_dumlao",
+  },
+  {
+    id: "photo-1772308548970-b1a68dee93a7",
+    name: "Niko Samik",
+    username: "urbanriviera26",
+  },
+  {
+    id: "photo-1616692994673-2feb09ac5770",
+    name: "Lobacheva Ina",
+    username: "inna_lobacheva",
+  },
+  {
+    id: "photo-1578897367107-2828e351c8a8",
+    name: "Kayan Baby",
+    username: "kayanbaby",
+  },
+  {
+    id: "photo-1578897366846-358bb1c2412a",
+    name: "Kayan Baby",
+    username: "kayanbaby",
+  },
+  {
+    id: "photo-1759313560250-3bb4bc1d10bc",
+    name: "Modupe Falade",
+    username: "memoriesbymodupe",
+  },
+  {
+    id: "photo-1562438995-20c8bc11d4a9",
+    name: "Omid Armin",
+    username: "itsomidarmin",
+  },
+  {
+    id: "photo-1607454317233-28962e07083a",
+    name: "Nathan Dumlao",
+    username: "nate_dumlao",
+  },
+  {
+    id: "photo-1698097574794-d02addabbad9",
+    name: "Demid Druz",
+    username: "demidsega",
+  },
+  {
+    id: "photo-1735937105078-027e78c88147",
+    name: "Kahar Erbol",
+    username: "kahar",
+  },
+  {
+    id: "photo-1794435472777-5c7d2b986329",
+    name: "Keithen Schwahn",
+    username: "keithen",
   },
 ];
 
