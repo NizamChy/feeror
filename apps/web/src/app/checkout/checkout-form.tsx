@@ -36,8 +36,8 @@ export function CheckoutForm({
 
   return (
     <form action={action} className="grid gap-12 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-6">
-        <fieldset className="space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
+      <div className="min-w-0 space-y-6">
+        <fieldset className="[&>legend+*]:clear-both min-w-0 space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
           <legend className="float-left mb-5 w-full font-display text-2xl">Contact</legend>
           <Field label="Full name" error={err("fullName")}>
             <input
@@ -76,7 +76,7 @@ export function CheckoutForm({
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
+        <fieldset className="[&>legend+*]:clear-both min-w-0 space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
           <legend className="float-left mb-5 w-full font-display text-2xl">Delivery address</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Division" error={err("division")}>
@@ -131,7 +131,7 @@ export function CheckoutForm({
           </Field>
         </fieldset>
 
-        <fieldset className="rounded-[24px] bg-surface p-6 md:p-8">
+        <fieldset className="[&>legend+*]:clear-both min-w-0 rounded-[24px] bg-surface p-6 md:p-8">
           <legend className="float-left mb-5 w-full font-display text-2xl">Payment</legend>
           <label className="flex items-center gap-4 rounded-2xl border-2 border-ink p-4 text-sm">
             <input
@@ -209,7 +209,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm">
+    <label className="block min-w-0 text-sm">
       <span className="mb-1.5 block font-medium">{label}</span>
       {children}
       {error && <span className="mt-1 block text-xs text-oxide">{error}</span>}
