@@ -86,7 +86,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
                 fill
                 priority
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                className={`animate-fade-in ${imageIndex === 0 ? "object-contain p-[8%] origin-[50%_2%] hover:animate-sway" : "object-cover"}`}
+                className="animate-fade-in object-cover"
               />
             )}
             {off > 0 && (
@@ -119,7 +119,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
                     alt=""
                     fill
                     sizes="80px"
-                    className={i === 0 ? "object-contain p-1.5" : "object-cover"}
+                    className="object-cover"
                   />
                 </button>
               ))}

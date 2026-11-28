@@ -1,3 +1,4 @@
+import { displayImage } from "./demo-photos.ts";
 import { and, asc, desc, eq, ilike, inArray, or, sql, db, schema } from "@ferror/db";
 
 const { products, productVariants, categories } = schema;
@@ -95,8 +96,8 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
       id: r.id,
       slug: r.slug,
       title: r.title,
-      image: imgs[0]?.url ?? null,
-      hoverImage: imgs[1]?.url ?? null,
+      image: displayImage(imgs[0]?.url),
+      hoverImage: displayImage(imgs[1]?.url),
       minPrice: r.minPrice,
       compareAtPrice: r.compareAtPrice ? Number(r.compareAtPrice) : null,
       colours: (r.colours ?? []).filter(Boolean),
@@ -106,7 +107,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
 }
 
 export async function getProductBySlug(slug: string) {
-  return db.query.products.findFirst({
+  const product = await db.query.products.findFirst({
     where: and(eq(products.slug, slug), eq(products.status, "active")),
     with: {
       category: true,
@@ -119,6 +120,12 @@ export async function getProductBySlug(slug: string) {
       images: { orderBy: (i, { asc }) => [asc(i.position)] },
     },
   });
+  return (
+    product && {
+      ...product,
+      images: product.images.map((i) => ({ ...i, url: displayImage(i.url) })),
+    }
+  );
 }
 
 export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
@@ -166,5 +173,13 @@ export async function getCartVariants(variantIds: string[]) {
       },
     },
   });
-  return variants.filter((v) => v.isActive && v.product.status === "active");
+  return variants
+    .filter((v) => v.isActive && v.product.status === "active")
+    .map((v) => ({
+      ...v,
+      product: {
+        ...v.product,
+        images: v.product.images.map((i) => ({ ...i, url: displayImage(i.url) })),
+      },
+    }));
 }

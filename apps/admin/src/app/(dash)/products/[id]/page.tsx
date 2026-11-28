@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { displayImage } from "@ferror/core/demo-photos";
 import { notFound } from "next/navigation";
 import { asc, db, eq, schema } from "@ferror/db";
 import { requireRole } from "@/lib/auth";
@@ -185,7 +186,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             <div className="mb-5 flex flex-wrap gap-3">
               {product.images.map((img) => (
                 <div key={img.id} className="relative h-32 w-24 overflow-hidden rounded-xl bg-canvas">
-                  <Image src={img.url} alt="" fill sizes="96px" className="object-cover" />
+                  <Image src={displayImage(img.url)} alt="" fill sizes="96px" className="object-cover" />
                   {img.colour && (
                     <span className="absolute bottom-1.5 left-1.5 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-ink">
                       {img.colour}

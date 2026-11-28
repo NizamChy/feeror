@@ -35,7 +35,7 @@ const reviews = [
 
 export default async function Home() {
   const [rail, newIn, categories] = await Promise.all([
-    cachedProducts({ sort: "new", limit: 12 }),
+    cachedProducts({ sort: "new", limit: 8 }),
     cachedProducts({ sort: "new", limit: 8 }),
     cachedCategories(),
   ]);

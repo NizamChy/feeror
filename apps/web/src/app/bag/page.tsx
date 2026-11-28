@@ -61,7 +61,7 @@ async function BagContents() {
                   alt={item.title}
                   fill
                   sizes="112px"
-                  className="object-contain p-1.5"
+                  className="object-cover"
                 />
               )}
             </Link>

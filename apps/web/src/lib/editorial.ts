@@ -35,3 +35,27 @@ export const categoryPhoto: Record<string, string> = {
 };
 
 export const photoFor = (slug: string) => categoryPhoto[slug] ?? photo.rack;
+
+/** Photographers of the editorial photos above (shown on /credits). */
+export const EDITORIAL_CREDITS = [
+  {
+    id: "photo-1774527929750-f2f32fbb3b93",
+    name: "Ashikul Islam Anik",
+    username: "anikphotography",
+  },
+  { id: "photo-1764298493197-a1c1cce57800", name: "byhome work", username: "byhomework" },
+  { id: "photo-1789110520148-bb52ba37759b", name: "engin akyurt", username: "enginakyurt" },
+  { id: "photo-1603400521630-9f2de124b33b", name: "Thom Bradley", username: "thombradley" },
+  { id: "photo-1495121605193-b116b5b9c5fe", name: "Alexandra Gorn", username: "alexagorn" },
+  { id: "photo-1611817757591-c3f345024273", name: "Logan Weaver", username: "lgnwvr" },
+  { id: "photo-1770359993283-a2c2f386584e", name: "Noor Alam", username: "itsmenoor2022" },
+  { id: "photo-1734418038517-ffc3a6a6751f", name: "Muhammad Numan", username: "numaninsari" },
+  { id: "photo-1636153279424-cb5d1e00f5a2", name: "Valeria Lendel", username: "lendel" },
+  { id: "photo-1621072156002-e2fccdc0b176", name: "Mahdi Bafande", username: "mahdibafande" },
+  { id: "photo-1624835567150-0c530a20d8cc", name: "Mohamad Khosravi", username: "mohamadkhosravi" },
+  { id: "photo-1627637454030-5ddd536e06e5", name: "Dmitry Spravko", username: "kaprion" },
+  { id: "photo-1597983073750-16f5ded1321f", name: "Dollar Gill", username: "dollargill" },
+  { id: "photo-1622519407650-3df9883f76a5", name: "behrouz sasani", username: "behrouzsasani" },
+  { id: "photo-1580651214613-f4692d6d138f", name: "Vladimir Fedotov", username: "fedotov_vs" },
+  { id: "photo-1760013531865-89ff324f83a6", name: "Katya Azimova", username: "_katishna_" },
+];

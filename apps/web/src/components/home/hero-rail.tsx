@@ -43,13 +43,13 @@ export function HeroRail({ items }: { items: RailItem[] }) {
         </div>
 
         <ul
-          className="no-scrollbar relative flex snap-x snap-mandatory gap-0 overflow-x-auto px-6 pt-[2px] sm:justify-center sm:px-10"
+          className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto px-6 gap-3 pt-[2px] sm:px-10 lg:justify-center"
           aria-label="Garments on the rail"
         >
           {items.map((item, i) => (
             <li
               key={item.slug}
-              className="w-[clamp(118px,11vw,150px)] shrink-0 snap-center animate-[rail-in_0.9s_var(--ease-out-soft)_both] sm:-mx-1"
+              className="w-[clamp(124px,10.5vw,168px)] shrink-0 snap-center animate-[rail-in_0.9s_var(--ease-out-soft)_both]"
               style={{ animationDelay: `${200 + i * 70}ms` }}
             >
               <Link
@@ -57,30 +57,36 @@ export function HeroRail({ items }: { items: RailItem[] }) {
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 aria-label={`${item.title}, ${formatPrice(item.price)}`}
-                className="group relative block origin-[50%_1.5%] outline-none hover:animate-sway focus-visible:animate-sway"
+                className="group relative block origin-[50%_0] outline-none hover:animate-sway focus-visible:animate-sway"
               >
-                <div className="relative aspect-[4/5]">
+                {/* Hook and clip holding the photo card */}
+                <svg aria-hidden viewBox="0 0 40 44" className="mx-auto -mt-[3px] block h-11 w-10">
+                  <path
+                    d="M20 40 V22 C20 15 28 14 29 8 C30 2 23 -1 18 2"
+                    fill="none"
+                    stroke="#8E8F91"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                  />
+                  <rect x="11" y="36" width="18" height="8" rx="2" fill="#2B2D2F" />
+                </svg>
+                <div
+                  className={`relative -mt-1 aspect-[3/4] overflow-hidden rounded-2xl bg-mist shadow-[0_18px_30px_-18px_rgb(0_0_0/0.45)] ring-1 ring-black/5 transition-[filter,transform] duration-500 ${
+                    i === active ? "-translate-y-0.5" : "saturate-[.8]"
+                  }`}
+                >
                   <Image
                     src={item.image}
                     alt=""
                     fill
                     priority={i < 6}
-                    sizes="150px"
-                    className={`object-contain transition-[filter,opacity] duration-500 ${
-                      i === active ? "" : "opacity-[.92] saturate-[.85]"
-                    }`}
+                    sizes="172px"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
+                  <span className="absolute bottom-2 left-2 rounded-md bg-surface/95 px-2 py-1 text-[11px] font-bold shadow-sm backdrop-blur">
+                    {formatPrice(item.price)}
+                  </span>
                 </div>
-                {/* Price tag on a string */}
-                <span
-                  aria-hidden
-                  className={`absolute top-[21%] left-[58%] origin-top-left rotate-[-8deg] rounded-[5px] bg-surface px-2 py-1 text-[10.5px] font-bold whitespace-nowrap shadow-[0_3px_10px_-2px_rgb(0_0_0/0.2)] transition-transform duration-500 group-hover:rotate-[-3deg] ${
-                    i % 2 ? "translate-y-3" : ""
-                  }`}
-                >
-                  <span className="absolute top-1/2 -left-[3px] h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-canvas ring-1 ring-line" />
-                  {formatPrice(item.price)}
-                </span>
               </Link>
             </li>
           ))}

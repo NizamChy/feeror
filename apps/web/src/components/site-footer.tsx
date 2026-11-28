@@ -96,7 +96,11 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mx-auto max-w-7xl border-t border-surface/10 px-4 py-5 text-center text-sm text-surface/50 sm:px-8">
-          © <CurrentYear /> Ferror. All rights reserved.
+          © <CurrentYear /> Ferror. All rights reserved. Photography from Unsplash,{" "}
+          <Link href="/credits" className="underline underline-offset-4 hover:text-surface">
+            see credits
+          </Link>
+          .
         </div>
         <p
           aria-hidden

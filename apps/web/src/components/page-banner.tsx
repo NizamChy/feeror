@@ -52,14 +52,17 @@ export function PageBanner({
       {rail && rail.length > 0 && (
         <div aria-hidden className="relative hidden md:block">
           <div className="absolute top-10 right-10 left-4 h-2 rounded-full bg-[linear-gradient(180deg,#8a8d91,#2b2d2f)]" />
-          <div className="absolute top-[46px] right-14 left-8 flex justify-around">
+          <div className="absolute top-[44px] right-14 left-8 flex justify-around">
             {rail.slice(0, 5).map((src, i) => (
               <div
                 key={src}
-                className="relative aspect-[4/5] w-[clamp(90px,9vw,130px)] origin-[50%_1.5%] animate-[rail-in_0.9s_var(--ease-out-soft)_both]"
+                className="w-[clamp(84px,8vw,118px)] origin-[50%_0] animate-[rail-in_0.9s_var(--ease-out-soft)_both]"
                 style={{ animationDelay: `${150 + i * 90}ms` }}
               >
-                <Image src={src} alt="" fill sizes="130px" className="object-contain" />
+                <div className="mx-auto h-5 w-0.5 bg-[#8E8F91]" />
+                <div className="relative aspect-[3/4] overflow-hidden rounded-xl shadow-[0_14px_24px_-14px_rgb(0_0_0/0.45)]">
+                  <Image src={src} alt="" fill sizes="118px" className="object-cover" />
+                </div>
               </div>
             ))}
           </div>

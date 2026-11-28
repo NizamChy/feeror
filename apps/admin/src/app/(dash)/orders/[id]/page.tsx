@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { displayImage } from "@ferror/core/demo-photos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ORDER_TRANSITIONS } from "@ferror/core";
@@ -56,7 +57,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               {order.items.map((i) => (
                 <li key={i.id} className="flex items-center gap-4 px-5 py-4 text-sm">
                   <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-canvas">
-                    {i.imageUrl && <Image src={i.imageUrl} alt="" fill sizes="48px" className="object-cover" />}
+                    {i.imageUrl && <Image src={displayImage(i.imageUrl)} alt="" fill sizes="48px" className="object-cover" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{i.productTitle}</p>

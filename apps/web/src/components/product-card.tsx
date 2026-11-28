@@ -42,7 +42,7 @@ export function ProductCard({ product, priority }: { product: Card; priority?: b
               fill
               sizes="(min-width: 1024px) 22vw, 45vw"
               priority={priority}
-              className={`object-contain p-[6%] transition duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.04] ${
+              className={`object-cover transition duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.04] ${
                 product.hoverImage ? "group-hover:opacity-0" : ""
               }`}
             />
