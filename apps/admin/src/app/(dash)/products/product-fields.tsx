@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { Field, inputCls } from "@/components/ui";
 
 export type Option = { id: string; name: string };
@@ -30,12 +31,12 @@ export function ProductFields({
   sizeGuides: Option[];
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-x-5 gap-y-5 md:grid-cols-2">
       <Field label="Title" className="md:col-span-2">
         <input name="title" required defaultValue={d.title} className={inputCls} />
       </Field>
       <Field label="Description" className="md:col-span-2">
-        <textarea name="description" rows={4} defaultValue={d.description ?? ""} className={inputCls} />
+        <textarea name="description" rows={4} defaultValue={d.description ?? ""} className={`${inputCls} resize-y leading-relaxed`} />
       </Field>
       <Field label="Category">
         <select name="categoryId" defaultValue={d.categoryId ?? ""} className={inputCls}>
@@ -87,9 +88,15 @@ export function ProductFields({
       <Field label="Care" className="md:col-span-2">
         <input name="care" defaultValue={d.care ?? ""} className={inputCls} />
       </Field>
-      <details className="md:col-span-2">
-        <summary className="cursor-pointer text-sm font-medium">SEO</summary>
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <details className="group rounded-xl border border-line md:col-span-2">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors hover:bg-canvas [&::-webkit-details-marker]:hidden">
+          <span>
+            Search engine listing
+            <span className="block text-xs font-normal text-stone">URL slug, SEO title and description</span>
+          </span>
+          <ChevronDown size={18} strokeWidth={1.75} aria-hidden className="text-stone transition-transform duration-200 group-open:rotate-180" />
+        </summary>
+        <div className="grid gap-5 border-t border-line p-4 md:grid-cols-2">
           <Field label="URL slug" hint="Leave blank to generate from the title">
             <input name="slug" defaultValue={d.slug} className={inputCls} />
           </Field>

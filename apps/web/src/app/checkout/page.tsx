@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
-      <h1 className="mb-10 font-display text-4xl">Checkout</h1>
+      <h1 className="mb-10 font-display text-[clamp(2.4rem,5vw,3.6rem)] leading-none">Checkout</h1>
       <Suspense fallback={<p className="text-stone">Loading…</p>}>
         <Checkout />
       </Suspense>

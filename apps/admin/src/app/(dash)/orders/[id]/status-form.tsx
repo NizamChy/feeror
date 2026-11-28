@@ -1,32 +1,56 @@
 "use client";
 
 import { useActionState } from "react";
+import { CircleAlert, CircleCheck, Info, Lock, LoaderCircle } from "lucide-react";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
-import { btnPrimary, inputCls } from "@/components/ui";
+import { btnPrimary, Field, inputCls } from "@/components/ui";
 import { changeStatusAction } from "../actions";
 
 export function StatusForm({ orderId, options }: { orderId: string; options: OrderStatus[] }) {
   const [state, action, pending] = useActionState(changeStatusAction, {});
   if (options.length === 0) {
-    return <p className="text-sm text-stone">This order is closed. No further changes.</p>;
+    return (
+      <p className="flex items-center gap-2 text-sm text-stone">
+        <Lock size={16} strokeWidth={1.75} aria-hidden />
+        This order is closed. No further changes.
+      </p>
+    );
   }
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="space-y-4">
       <input type="hidden" name="orderId" value={orderId} />
-      <select name="to" className={inputCls} defaultValue={options[0]}>
-        {options.map((s) => (
-          <option key={s} value={s}>
-            Mark as {ORDER_STATUS_LABEL[s]}
-          </option>
-        ))}
-      </select>
-      <textarea name="note" rows={2} placeholder="Note (optional), e.g. confirmed by phone" className={inputCls} />
-      {state.error && <p className="text-sm text-oxide">{state.error}</p>}
-      {state.ok && <p className="text-sm text-emerald-700">Status updated.</p>}
+      <Field label="New status">
+        <select name="to" className={inputCls} defaultValue={options[0]}>
+          {options.map((s) => (
+            <option key={s} value={s}>
+              Mark as {ORDER_STATUS_LABEL[s]}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Note (optional)">
+        <textarea name="note" rows={2} placeholder="e.g. confirmed by phone" className={`${inputCls} resize-y`} />
+      </Field>
+      {state.error && (
+        <p className="flex items-center gap-1.5 text-sm text-oxide">
+          <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
+          {state.error}
+        </p>
+      )}
+      {state.ok && (
+        <p className="flex animate-fade-in items-center gap-1.5 text-sm text-success">
+          <CircleCheck size={16} strokeWidth={1.75} aria-hidden />
+          Status updated.
+        </p>
+      )}
       <button disabled={pending} className={`${btnPrimary} w-full`}>
+        {pending && <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />}
         {pending ? "Saving…" : "Update status"}
       </button>
-      <p className="text-xs text-stone">Cancelling or returning puts items back in stock.</p>
+      <p className="flex gap-1.5 text-xs text-stone">
+        <Info size={14} strokeWidth={1.75} className="mt-px shrink-0" aria-hidden />
+        Cancelling or returning puts items back in stock.
+      </p>
     </form>
   );
 }

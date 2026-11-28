@@ -1,24 +1,42 @@
+import { HandCoins, RefreshCcw, Ruler, Truck } from "lucide-react";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Logo } from "@ferror/ui/logo";
+
+const promises = [
+  { icon: HandCoins, title: "Cash on Delivery", body: "Pay at your door, in all 64 districts" },
+  { icon: Truck, title: "Free delivery in Dhaka", body: "On orders over ৳2,500, 1–2 days" },
+  { icon: RefreshCcw, title: "7-day exchange", body: "Wrong size? We'll swap it" },
+  { icon: Ruler, title: "Honest sizing", body: "Every product has a measured size guide" },
+];
 
 const columns = [
   {
     title: "Shop",
     links: [
-      { label: "New In", href: "/shop" },
+      { label: "New in", href: "/shop" },
       { label: "Men", href: "/shop?gender=men" },
       { label: "Women", href: "/shop?gender=women" },
       { label: "Panjabi", href: "/c/panjabi" },
+      { label: "Outerwear", href: "/c/outerwear" },
+    ],
+  },
+  {
+    title: "Categories",
+    links: [
+      { label: "Shirts", href: "/c/shirts" },
+      { label: "T-shirts", href: "/c/t-shirts" },
+      { label: "Trousers", href: "/c/trousers" },
+      { label: "Kurti", href: "/c/kurti" },
     ],
   },
   {
     title: "Help",
     links: [
-      { label: "Track order", href: "/account" },
-      { label: "Delivery", href: "/shop" },
-      { label: "Exchanges", href: "/shop" },
-      { label: "Size guide", href: "/shop" },
+      { label: "Track your order", href: "/account" },
+      { label: "Your account", href: "/account" },
+      { label: "Wishlist", href: "/wishlist" },
+      { label: "Your bag", href: "/bag" },
     ],
   },
 ];
@@ -31,32 +49,60 @@ async function CurrentYear() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-ink text-bone">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-8 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <Logo tone="light" className="h-6 w-auto" />
-          <p className="mt-4 max-w-xs text-sm text-bone/60">
-            Considered essentials, forged for every day. Designed in Dhaka.
-          </p>
-        </div>
-        {columns.map((col) => (
-          <div key={col.title}>
-            <p className="mb-3 text-xs tracking-widest text-bone/50 uppercase">{col.title}</p>
-            <ul className="space-y-2 text-sm">
-              {col.links.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} className="text-bone/80 hover:text-bone">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    <footer className="mt-24">
+      <section aria-label="Our promises" className="border-y border-line bg-surface">
+        <ul className="mx-auto grid max-w-7xl gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {promises.map(({ icon: Icon, title, body }) => (
+            <li key={title} className="flex items-start gap-4 bg-surface px-4 py-7 sm:px-8">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-canvas">
+                <Icon size={20} strokeWidth={1.6} />
+              </span>
+              <div>
+                <p className="font-semibold">{title}</p>
+                <p className="mt-0.5 text-sm text-stone">{body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="overflow-hidden bg-ink text-surface">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-16 pb-10 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+          <div>
+            <Logo tone="light" className="h-11 w-auto" />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-surface/60">
+              Considered everyday clothing in honest fabrics, designed and made in Bangladesh.
+            </p>
+            <p className="mt-6 text-sm text-surface/60">
+              We accept Cash on Delivery, bKash and cards.
+            </p>
           </div>
-        ))}
-      </div>
-      <div className="border-t border-bone/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-bone/50 sm:px-8">
-          © <CurrentYear /> Ferror. Cash on Delivery · bKash · Cards
+          {columns.map((col) => (
+            <div key={col.title}>
+              <p className="mb-4 font-display text-xl">{col.title}</p>
+              <ul className="space-y-2.5 text-[15px]">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link
+                      href={l.href}
+                      className="text-surface/70 transition-colors hover:text-surface"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto max-w-7xl border-t border-surface/10 px-4 py-5 text-center text-sm text-surface/50 sm:px-8">
+          © <CurrentYear /> Ferror. All rights reserved.
+        </div>
+        <p
+          aria-hidden
+          className="-mb-[0.22em] text-center font-display text-[27vw] leading-[0.8] font-semibold tracking-tight text-surface/95 select-none"
+        >
+          Ferror
         </p>
       </div>
     </footer>

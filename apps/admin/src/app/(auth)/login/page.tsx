@@ -17,18 +17,19 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <>
-      <h1 className="mb-6 font-display text-2xl">Staff sign in</h1>
+      <h1 className="font-display text-3xl">Sign in</h1>
+      <p className="mt-1.5 mb-7 text-sm text-stone">Use your staff account to manage the store.</p>
       {denied && (
-        <p className="mb-4 bg-oxide/10 p-3 text-sm text-oxide">
+        <p role="alert" className="mb-5 rounded-xl border border-oxide/30 bg-oxide/5 px-4 py-3 text-sm text-oxide-dark">
           This account does not have admin access.
         </p>
       )}
       <LoginForm next={safeNext} />
       <DemoLogins next={safeNext} />
       {noStaffYet && (
-        <p className="mt-6 border-t border-line pt-4 text-sm text-stone">
+        <p className="mt-8 border-t border-line pt-5 text-sm text-stone">
           First time here?{" "}
-          <Link href="/setup" className="text-ink underline underline-offset-4">
+          <Link href="/setup" className="font-medium text-ink underline underline-offset-4">
             Create the owner account
           </Link>
         </p>

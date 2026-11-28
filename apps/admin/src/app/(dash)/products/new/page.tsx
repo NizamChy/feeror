@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { asc, db, schema } from "@ferror/db";
 import { requireRole } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
-import { card, Field, inputCls, PageHeader } from "@/components/ui";
+import { card, CardHeader, Field, inputCls, PageHeader } from "@/components/ui";
 import { createProductAction } from "../actions";
 import { ProductFields } from "../product-fields";
 
@@ -17,21 +17,28 @@ export default async function NewProductPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader back={{ href: "/products", label: "Products" }} title="Add product" />
-      <ActionForm action={createProductAction} submitLabel="Create product">
-        <section className={`${card} p-5`}>
-          <ProductFields
-            d={{ sizes: ["S", "M", "L", "XL", "XXL"], status: "draft" }}
-            categories={categories}
-            sizeGuides={sizeGuides}
-          />
+      <PageHeader
+        back={{ href: "/products", label: "Products" }}
+        title="Add product"
+        description="Variants are created from the sizes and colours you enter."
+      />
+      <ActionForm action={createProductAction} submitLabel="Create product" className="animate-fade-up">
+        <section className={card}>
+          <CardHeader title="Details" />
+          <div className="p-5 sm:p-6">
+            <ProductFields
+              d={{ sizes: ["S", "M", "L", "XL", "XXL"], status: "draft" }}
+              categories={categories}
+              sizeGuides={sizeGuides}
+            />
+          </div>
         </section>
-        <section className={`${card} mt-4 p-5`}>
-          <h2 className="mb-1 font-medium">Pricing and stock</h2>
-          <p className="mb-4 text-sm text-stone">
-            Applied to every size × colour variant. You can fine-tune each variant after creating.
-          </p>
-          <div className="grid gap-4 md:grid-cols-3">
+        <section className={`${card} mt-6`}>
+          <CardHeader
+            title="Pricing and stock"
+            description="Applied to every size × colour variant. You can fine-tune each variant after creating."
+          />
+          <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-3">
             <Field label="Price (৳)">
               <input name="price" type="number" min="1" step="1" required className={inputCls} />
             </Field>
@@ -43,10 +50,21 @@ export default async function NewProductPage() {
             </Field>
           </div>
         </section>
-        <section className={`${card} mt-4 p-5`}>
-          <Field label="Image URLs" hint="One per line. Cloudinary or Unsplash https:// links. Direct upload arrives in Phase 2.">
-            <textarea name="images" rows={3} className={inputCls} placeholder="https://…" />
-          </Field>
+        <section className={`${card} mt-6`}>
+          <CardHeader title="Images" />
+          <div className="p-5 sm:p-6">
+            <Field
+              label="Image URLs"
+              hint="One per line. Cloudinary or Unsplash https:// links. Direct upload arrives in Phase 2."
+            >
+              <textarea
+                name="images"
+                rows={3}
+                className={`${inputCls} font-mono text-xs leading-relaxed`}
+                placeholder="https://…"
+              />
+            </Field>
+          </div>
         </section>
       </ActionForm>
     </div>

@@ -18,7 +18,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\"",
     "db:seed": "npm run seed -w @ferror/db --",
     "test": "turbo run test",
-    "seed:demo": "node packages/auth/scripts/seed-demo.ts"
+    "seed:demo": "node packages/auth/scripts/seed-demo.ts",
+    "images:render": "node packages/db/scripts/render-images.ts"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

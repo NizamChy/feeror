@@ -28,7 +28,7 @@ Full plan: [`docs/Ferror-Project-Plan.pdf`](docs/Ferror-Project-Plan.pdf)
 | `packages/db` | Drizzle ORM schema, migrations, and DB client (PostgreSQL / Neon) |
 | `packages/auth` | Better Auth setup (email + password, staff roles) |
 | `packages/core` | Business rules: pricing, cart, checkout, stock, order status, BD locations |
-| `packages/ui` | Brand tokens (Tailwind v4 theme), logo, money helpers |
+| `packages/ui` | Brand tokens (Tailwind v4 theme, pill buttons, fields, chips), forged-F logo, money helpers |
 | `brand/` | Logo source files (SVG) |
 | `docs/` | Project plan and decisions |
 
@@ -47,6 +47,7 @@ npm run db:generate      # create a migration from schema changes
 npm run db:migrate       # apply migrations
 npm run db:studio        # browse data
 npm run db:seed          # demo catalog (add -- --reset to wipe first)
+npm run images:render    # redraw the placeholder product illustrations (no DB changes)
 ```
 
 First admin: open `http://localhost:3001/setup` in development to create the owner account. In production `/setup` needs a `SETUP_TOKEN` env var.

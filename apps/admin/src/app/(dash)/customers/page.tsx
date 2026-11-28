@@ -2,7 +2,20 @@ import type { Metadata } from "next";
 import { db, desc, eq, ilike, or, schema, sql, and } from "@ferror/db";
 import { formatPrice } from "@ferror/ui/money";
 import { requireRole } from "@/lib/auth";
-import { card, inputCls, PageHeader, td, th } from "@/components/ui";
+import Link from "next/link";
+import { Users } from "lucide-react";
+import {
+  btnSecondary,
+  btnSm,
+  EmptyState,
+  initials,
+  PageHeader,
+  SearchForm,
+  tableWrap,
+  td,
+  th,
+  tr,
+} from "@/components/ui";
 
 export const metadata: Metadata = { title: "Customers" };
 
@@ -32,38 +45,63 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Customers" description="Registered accounts. Guest orders appear under Orders." />
-      <form className="mb-4 ml-auto w-64">
-        <input name="q" defaultValue={q} placeholder="Name or email" className={inputCls} />
-      </form>
-      <div className={`${card} overflow-x-auto`}>
-        <table className="w-full text-sm">
-          <thead className="border-b border-line">
-            <tr>
-              <th className={th}>Customer</th>
-              <th className={th}>Joined</th>
-              <th className={th}>Orders</th>
-              <th className={`${th} text-right`}>Spent</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className={td}>
-                  {r.name}
-                  <span className="block text-xs text-stone">
-                    {r.email}
-                    {r.phone ? ` · ${r.phone}` : ""}
-                  </span>
-                </td>
-                <td className={`${td} text-stone`}>{r.createdAt.toLocaleDateString("en-GB")}</td>
-                <td className={td}>{r.orders}</td>
-                <td className={`${td} text-right tabular-nums`}>{formatPrice(r.spent)}</td>
+      <PageHeader
+        title="Customers"
+        description="Registered accounts. Guest orders appear under Orders."
+        action={<SearchForm label="Search customers" placeholder="Name or email" defaultValue={q} />}
+      />
+      <div className={tableWrap}>
+        {rows.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title={q ? "No customers match" : "No customers yet"}
+            description={q ? "Try a different name or email." : "Accounts created on the storefront appear here."}
+            action={
+              q ? (
+                <Link href="/customers" className={`${btnSecondary} ${btnSm}`}>
+                  Clear search
+                </Link>
+              ) : undefined
+            }
+          />
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr>
+                <th className={th}>Customer</th>
+                <th className={th}>Joined</th>
+                <th className={th}>Orders</th>
+                <th className={`${th} text-right`}>Spent</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows.length === 0 && <p className="p-12 text-center text-sm text-stone">No customers yet.</p>}
+            </thead>
+            <tbody className="divide-y divide-line">
+              {rows.map((r) => (
+                <tr key={r.id} className={tr}>
+                  <td className={td}>
+                    <span className="flex items-center gap-3">
+                      <span
+                        aria-hidden
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-canvas text-xs font-semibold text-iron"
+                      >
+                        {initials(r.name)}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-medium">{r.name}</span>
+                        <span className="block text-xs text-stone">
+                          {r.email}
+                          {r.phone ? ` · ${r.phone}` : ""}
+                        </span>
+                      </span>
+                    </span>
+                  </td>
+                  <td className={`${td} whitespace-nowrap text-stone`}>{r.createdAt.toLocaleDateString("en-GB")}</td>
+                  <td className={`${td} tabular-nums`}>{r.orders}</td>
+                  <td className={`${td} text-right font-medium tabular-nums`}>{formatPrice(r.spent)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );

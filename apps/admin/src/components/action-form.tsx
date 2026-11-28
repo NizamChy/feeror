@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { btnPrimary } from "./ui";
 
 type State = { error?: string; ok?: string };
@@ -21,13 +22,24 @@ export function ActionForm({
   return (
     <form action={formAction} className={className}>
       {children}
-      <div className="mt-4 flex items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <button disabled={pending} className={btnPrimary}>
+          {pending && <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />}
           {pending ? "Saving…" : submitLabel}
         </button>
         <p role="status" className="text-sm">
-          {state.error && <span className="text-oxide">{state.error}</span>}
-          {state.ok && !pending && <span className="text-emerald-700">{state.ok}</span>}
+          {state.error && (
+            <span className="inline-flex items-center gap-1.5 text-oxide">
+              <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
+              {state.error}
+            </span>
+          )}
+          {state.ok && !pending && (
+            <span className="inline-flex animate-fade-in items-center gap-1.5 text-success">
+              <CircleCheck size={16} strokeWidth={1.75} aria-hidden />
+              {state.ok}
+            </span>
+          )}
         </p>
       </div>
     </form>

@@ -1,103 +1,267 @@
+import { ArrowRight, Quote } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { ProductCard } from "@/components/product-card";
+import { BestSellers, type ProductTab } from "@/components/home/best-sellers";
+import { FeaturedCarousel, type FeaturedSlide } from "@/components/home/featured-carousel";
+import { HeroRail } from "@/components/home/hero-rail";
+import { Reveal } from "@/components/reveal";
 import { cachedCategories, cachedProducts } from "@/lib/data";
+import { photo, photoFor } from "@/lib/editorial";
 
-const tones = ["bg-iron", "bg-oxide", "bg-stone", "bg-ink", "bg-[#5B5E3A]", "bg-[#1F2B44]"];
-
-const promises = [
-  { title: "Cash on Delivery", body: "Pay when it arrives, in all 64 districts" },
-  { title: "7-day exchange", body: "Wrong size? We'll swap it" },
-  { title: "Made to last", body: "Honest fabrics, checked seam by seam" },
+/** Sample testimonials for the demo store. Replace with real customer reviews before launch. */
+const reviews = [
+  {
+    quote:
+      "The Oxford shirt feels far more expensive than it is. Washed it ten times and the collar still sits right.",
+    name: "Tanvir Ahmed",
+    place: "Dhanmondi, Dhaka",
+    tilt: "-rotate-[5deg]",
+  },
+  {
+    quote:
+      "Ordered my Eid panjabi on Monday, paid cash at the door on Wednesday. Fit was exactly as the size guide said.",
+    name: "Rafiq Hasan",
+    place: "Chattogram",
+    tilt: "rotate-[4deg]",
+  },
+  {
+    quote:
+      "Exchanged a size without any back and forth. The linen shirt is now the thing I wear most.",
+    name: "Nusrat Jahan",
+    place: "Sylhet",
+    tilt: "rotate-[-2deg]",
+  },
 ];
 
 export default async function Home() {
-  const [newIn, categories] = await Promise.all([
+  const [rail, newIn, categories] = await Promise.all([
+    cachedProducts({ sort: "new", limit: 12 }),
     cachedProducts({ sort: "new", limit: 8 }),
     cachedCategories(),
   ]);
+  const byCategory = await Promise.all(
+    categories.map(async (c) => ({
+      category: c,
+      products: await cachedProducts({ categorySlug: c.slug, limit: 8 }),
+    })),
+  );
+
+  const railItems = rail
+    .filter((p) => p.image)
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      image: p.image!,
+      price: p.minPrice,
+      colours: p.colours,
+    }));
+
+  const slides: FeaturedSlide[] = byCategory.map(({ category, products }) => ({
+    title: category.name,
+    label: `${products.length} ${products.length === 1 ? "style" : "styles"}`,
+    image: photoFor(category.slug),
+    href: `/c/${category.slug}`,
+    from: products.length ? Math.min(...products.map((p) => p.minPrice)) : null,
+  }));
+
+  const tabs: ProductTab[] = [
+    { key: "all", label: "All", href: "/shop", products: newIn },
+    ...byCategory
+      .filter((c) => c.products.length > 0)
+      .map(({ category, products }) => ({
+        key: category.slug,
+        label: category.name,
+        href: `/c/${category.slug}`,
+        products,
+      })),
+  ];
 
   return (
     <>
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 md:grid-cols-2 md:py-24">
-        <div className="flex flex-col justify-center">
-          <p className="mb-6 text-xs tracking-[0.3em] text-oxide uppercase">Winter 2026 collection</p>
-          <h1 className="font-display text-5xl leading-[1.05] font-medium md:text-7xl">
-            Forged for
-            <br />
-            every day.
-          </h1>
-          <p className="mt-6 max-w-md text-lg text-iron">
-            Considered essentials in honest fabrics, cut to last for years.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link
-              href="/shop"
-              className="bg-ink px-8 py-4 text-sm tracking-widest text-bone uppercase transition hover:bg-oxide"
-            >
-              Shop new in
-            </Link>
-            <Link
-              href="/c/panjabi"
-              className="border border-ink px-8 py-4 text-sm tracking-widest uppercase transition hover:bg-ink hover:text-bone"
-            >
-              Panjabi edit
-            </Link>
-          </div>
-        </div>
-        <div className="relative aspect-[4/5] bg-iron">
-          <div className="absolute inset-6 border border-bone/20" />
-          <p className="absolute bottom-10 left-10 max-w-[14rem] font-display text-3xl leading-tight text-bone italic">
-            The Winter Edit
-          </p>
+      <HeroRail items={railItems} />
+
+      {/* Shop by category */}
+      <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-8 md:pt-28">
+        <div className="mb-10 flex items-end justify-between gap-6">
+          <h2 className="font-display text-[clamp(2.2rem,5vw,3.75rem)] leading-none">
+            Shop by category
+          </h2>
           <Link
             href="/shop"
-            className="absolute right-10 bottom-10 text-xs tracking-widest text-bone/80 uppercase underline underline-offset-4"
+            className="group hidden items-center gap-2 text-sm font-semibold sm:flex"
           >
-            Explore
-          </Link>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-8">
-        <div className="mb-8 flex items-end justify-between">
-          <h2 className="font-display text-3xl md:text-4xl">New in</h2>
-          <Link href="/shop" className="text-sm underline underline-offset-4 hover:text-oxide">
             View all
+            <ArrowRight
+              size={16}
+              strokeWidth={1.75}
+              className="transition-transform group-hover:translate-x-1"
+            />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
-          {newIn.map((p, i) => (
-            <ProductCard key={p.id} product={p} priority={i < 4} />
-          ))}
-        </div>
+        <Reveal>
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {byCategory.map(({ category, products }) => (
+              <Link
+                key={category.id}
+                href={`/c/${category.slug}`}
+                className="group relative aspect-[4/5] w-[72vw] shrink-0 snap-start overflow-hidden rounded-3xl bg-mist sm:w-auto"
+              >
+                <Image
+                  src={photoFor(category.slug)}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 72vw"
+                  className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]"
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_50%,rgb(0_0_0/0.6)_100%)]" />
+                <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-surface">
+                  <div>
+                    <p className="font-display text-3xl">{category.name}</p>
+                    <p className="mt-1 text-sm text-surface/75">
+                      {products.length} {products.length === 1 ? "piece" : "pieces"}
+                    </p>
+                  </div>
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-surface/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-surface group-hover:text-ink">
+                    <ArrowRight size={18} strokeWidth={1.75} />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-8">
-        <h2 className="mb-8 font-display text-3xl md:text-4xl">Shop by category</h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {categories.map((c, i) => (
-            <Link
-              key={c.id}
-              href={`/c/${c.slug}`}
-              className={`group flex aspect-[4/3] flex-col justify-end p-6 text-bone ${tones[i % tones.length]}`}
-            >
-              <span className="font-display text-2xl group-hover:underline md:text-3xl">{c.name}</span>
-              <span className="mt-1 text-xs tracking-widest uppercase opacity-70">Shop now</span>
-            </Link>
-          ))}
-        </div>
+      {/* Featured collections */}
+      <section className="overflow-hidden pt-24 md:pt-32">
+        <h2 className="mb-12 text-center font-display text-[clamp(2rem,5vw,3.75rem)] leading-none tracking-[0.08em] uppercase">
+          Featured collections
+        </h2>
+        <FeaturedCarousel slides={slides} />
       </section>
 
-      <section className="border-y border-line bg-paper">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-8 md:grid-cols-3">
-          {promises.map((p) => (
-            <div key={p.title}>
-              <p className="font-display text-xl">{p.title}</p>
-              <p className="mt-1 text-sm text-stone">{p.body}</p>
+      {/* Best sellers */}
+      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-8 md:pt-32">
+        <h2 className="mb-8 font-display text-[clamp(2.2rem,5vw,3.75rem)] leading-none">
+          New &amp; popular
+        </h2>
+        <BestSellers tabs={tabs} />
+      </section>
+
+      {/* Editorial: the panjabi edit */}
+      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-8 md:pt-32">
+        <Reveal>
+          <div className="grid overflow-hidden rounded-[32px] bg-ink text-surface md:grid-cols-2">
+            <div className="relative aspect-[4/5] md:aspect-auto md:min-h-[620px]">
+              <Image
+                src={photo.panjabiWhite}
+                alt="A man in a white panjabi"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
-          ))}
+            <div className="flex flex-col justify-between gap-10 p-8 md:p-14">
+              <div>
+                <p className="text-sm text-surface/60">For Eid, weddings and every Friday</p>
+                <h2 className="mt-4 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02]">
+                  The panjabi edit
+                </h2>
+                <p className="mt-6 max-w-sm leading-relaxed text-surface/70">
+                  Cotton voile for the heat, jacquard for the evenings that matter. Cut with a
+                  hidden placket and real side pockets.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link href="/c/panjabi" className="btn bg-surface text-ink hover:bg-mist">
+                    Shop panjabi
+                  </Link>
+                  <Link
+                    href="/shop?gender=men"
+                    className="btn border border-surface/30 text-surface hover:border-surface"
+                  >
+                    All menswear
+                  </Link>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+                  <Image
+                    src={photo.panjabiBlue}
+                    alt=""
+                    fill
+                    sizes="25vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+                  <Image
+                    src={photo.panjabiOutdoor}
+                    alt=""
+                    fill
+                    sizes="25vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* Reviews */}
+      <section className="relative mx-auto max-w-7xl px-4 pt-28 sm:px-8 md:pt-36">
+        <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_1.1fr_1fr]">
+          <ReviewCard {...reviews[0]!} />
+          <div className="order-first text-center lg:order-none">
+            <h2 className="font-display text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.95] font-bold tracking-tight uppercase">
+              Worn daily,
+              <br />
+              loved for years
+            </h2>
+            <p className="mx-auto mt-5 max-w-xs text-[15px] text-stone">
+              What people say after living in Ferror for a season.
+            </p>
+            <Link
+              href="/shop"
+              className="relative mx-auto mt-8 grid h-28 w-28 place-items-center rounded-full text-center font-display text-lg leading-tight text-oxide transition-transform hover:scale-105"
+            >
+              <span className="absolute inset-0 animate-spin-slow rounded-full border-2 border-dashed border-oxide/70" />
+              Find
+              <br />
+              yours
+            </Link>
+          </div>
+          <div className="grid gap-10">
+            <ReviewCard {...reviews[1]!} />
+            <ReviewCard {...reviews[2]!} />
+          </div>
         </div>
       </section>
     </>
+  );
+}
+
+function ReviewCard({ quote, name, place, tilt }: (typeof reviews)[number]) {
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .join("");
+  return (
+    <figure
+      className={`relative mx-auto w-full max-w-sm ${tilt} transition-transform duration-500 hover:rotate-0`}
+    >
+      <div className="rounded-sm bg-surface p-7 pb-12 shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)]">
+        <Quote size={28} strokeWidth={1.5} className="fill-mist text-mist" />
+        <blockquote className="mt-3 leading-relaxed text-ink/75">{quote}</blockquote>
+      </div>
+      <figcaption className="absolute -bottom-6 left-6 flex items-center gap-3 rounded-sm bg-surface py-2.5 pr-5 pl-2.5 shadow-[0_10px_24px_-12px_rgb(0_0_0/0.3)]">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-mist text-xs font-bold">
+          {initials}
+        </span>
+        <span>
+          <span className="block text-sm font-semibold">{name}</span>
+          <span className="block text-xs text-stone">{place}</span>
+        </span>
+      </figcaption>
+    </figure>
   );
 }

@@ -24,7 +24,7 @@ export function DemoSignIn() {
           router.push("/account");
           router.refresh();
         }}
-        className="w-full border border-ink py-3 text-sm hover:bg-ink hover:text-bone disabled:opacity-50"
+        className="btn btn-light h-12 w-full"
       >
         {pending ? "Signing in…" : "Try the demo customer account"}
       </button>

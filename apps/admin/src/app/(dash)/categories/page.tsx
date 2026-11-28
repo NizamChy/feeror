@@ -5,7 +5,18 @@ import { slugify } from "@ferror/core";
 import { asc, db, eq, schema, sql } from "@ferror/db";
 import { requireRole } from "@/lib/auth";
 import { refreshStorefront } from "@/lib/storefront";
-import { btnPrimary, card, inputCls, PageHeader, td, th } from "@/components/ui";
+import { FolderTree, Plus } from "lucide-react";
+import {
+  btnPrimary,
+  btnSecondary,
+  card,
+  CardHeader,
+  EmptyState,
+  Field,
+  inputCls,
+  inputSm,
+  PageHeader,
+} from "@/components/ui";
 
 export const metadata: Metadata = { title: "Categories" };
 
@@ -61,56 +72,104 @@ export default async function CategoriesPage() {
     .from(schema.categories)
     .orderBy(asc(schema.categories.sortOrder), asc(schema.categories.name));
 
+  const cols = "grid grid-cols-[minmax(160px,1.2fr)_minmax(200px,2fr)_76px_64px_72px_88px] items-center gap-3";
+
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title="Categories" description="Categories appear in the storefront menu and filters." />
-      <div className={`${card} overflow-x-auto`}>
-        <table className="w-full text-sm">
-          <thead className="border-b border-line">
-            <tr>
-              <th className={th}>Name</th>
-              <th className={th}>Description</th>
-              <th className={th}>Order</th>
-              <th className={th}>Visible</th>
-              <th className={th}>Products</th>
-              <th className={th} />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {categories.map((c) => (
-              <tr key={c.id}>
-                <td className={td} colSpan={6}>
-                  <form action={saveCategory} className="grid grid-cols-[1.2fr_2fr_70px_60px_70px_auto] items-center gap-3">
+      <div className={`${card} animate-fade-up overflow-x-auto`}>
+        {categories.length === 0 ? (
+          <EmptyState
+            icon={FolderTree}
+            title="No categories yet"
+            description={canEdit ? "Add your first category below." : "A manager can add categories."}
+          />
+        ) : (
+          <div className="min-w-[720px]">
+            <div className={`${cols} border-b border-line px-5 py-3 text-xs font-medium text-stone`}>
+              <span>Name</span>
+              <span>Description</span>
+              <span>Order</span>
+              <span>Visible</span>
+              <span>Products</span>
+              <span className="sr-only">Actions</span>
+            </div>
+            <ul className="divide-y divide-line">
+              {categories.map((c) => (
+                <li key={c.id} className="px-5 py-3 transition-colors hover:bg-canvas/50">
+                  <form action={saveCategory} className={cols}>
                     <input type="hidden" name="id" value={c.id} />
                     <span>
-                      <input name="name" defaultValue={c.name} disabled={!canEdit} className={inputCls} />
-                      <span className="mt-1 block text-xs text-stone">/c/{c.slug}</span>
+                      <input
+                        name="name"
+                        defaultValue={c.name}
+                        disabled={!canEdit}
+                        aria-label={`Name for ${c.name}`}
+                        className={`${inputSm} font-medium disabled:bg-transparent`}
+                      />
+                      <span className="mt-1 block pl-1 font-mono text-[11px] text-stone">/c/{c.slug}</span>
                     </span>
-                    <input name="description" defaultValue={c.description ?? ""} disabled={!canEdit} className={inputCls} />
-                    <input name="sortOrder" type="number" defaultValue={c.sortOrder} disabled={!canEdit} className={inputCls} />
-                    <input name="isVisible" type="checkbox" defaultChecked={c.isVisible} disabled={!canEdit} className="h-4 w-4" />
-                    <span className="text-stone">{c.products}</span>
-                    {canEdit && <button className="rounded border border-line px-3 py-1.5 text-xs hover:border-ink">Save</button>}
+                    <input
+                      name="description"
+                      defaultValue={c.description ?? ""}
+                      disabled={!canEdit}
+                      aria-label={`Description for ${c.name}`}
+                      className={`${inputSm} disabled:bg-transparent`}
+                    />
+                    <input
+                      name="sortOrder"
+                      type="number"
+                      defaultValue={c.sortOrder}
+                      disabled={!canEdit}
+                      aria-label={`Sort order for ${c.name}`}
+                      className={`${inputSm} disabled:bg-transparent`}
+                    />
+                    <input
+                      name="isVisible"
+                      type="checkbox"
+                      defaultChecked={c.isVisible}
+                      disabled={!canEdit}
+                      aria-label={`${c.name} visible in store`}
+                      className="h-4 w-4 accent-ink"
+                    />
+                    <span className="text-stone tabular-nums">{c.products}</span>
+                    {canEdit ? (
+                      <button className={`${btnSecondary} !px-4 !py-2 !text-xs`}>Save</button>
+                    ) : (
+                      <span />
+                    )}
                   </form>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {canEdit && (
-        <section className={`${card} mt-6 p-5`}>
-          <h2 className="mb-4 font-medium">Add category</h2>
-          <form action={saveCategory} className="grid items-end gap-3 md:grid-cols-[1fr_2fr_90px_auto_auto]">
+        <section className={`${card} mt-6`}>
+          <CardHeader title="Add category" />
+          <form
+            action={saveCategory}
+            className="grid items-end gap-4 p-5 sm:p-6 md:grid-cols-[1fr_2fr_90px_auto_auto]"
+          >
             <input type="hidden" name="id" value="" />
-            <input name="name" required placeholder="Name" className={inputCls} />
-            <input name="description" placeholder="Description (optional)" className={inputCls} />
-            <input name="sortOrder" type="number" defaultValue={categories.length + 1} className={inputCls} />
-            <label className="flex items-center gap-2 text-sm">
-              <input name="isVisible" type="checkbox" defaultChecked className="h-4 w-4" /> Visible
+            <Field label="Name">
+              <input name="name" required className={inputCls} />
+            </Field>
+            <Field label="Description">
+              <input name="description" placeholder="Optional" className={inputCls} />
+            </Field>
+            <Field label="Order">
+              <input name="sortOrder" type="number" defaultValue={categories.length + 1} className={inputCls} />
+            </Field>
+            <label className="flex h-[46px] items-center gap-2 text-sm">
+              <input name="isVisible" type="checkbox" defaultChecked className="h-4 w-4 accent-ink" /> Visible
             </label>
-            <button className={btnPrimary}>Add</button>
+            <button className={btnPrimary}>
+              <Plus size={18} strokeWidth={1.75} aria-hidden />
+              Add
+            </button>
           </form>
         </section>
       )}

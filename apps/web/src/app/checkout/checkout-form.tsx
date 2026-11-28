@@ -1,5 +1,6 @@
 "use client";
 
+import { HandCoins } from "lucide-react";
 import Image from "next/image";
 import { useActionState, useState } from "react";
 import { BD_LOCATIONS, computeTotals, DIVISIONS } from "@ferror/core";
@@ -15,8 +16,7 @@ type Item = {
   image: string | null;
 };
 
-const input =
-  "w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink aria-invalid:border-oxide";
+const input = "field aria-invalid:border-oxide";
 
 export function CheckoutForm({
   items,
@@ -36,24 +36,48 @@ export function CheckoutForm({
 
   return (
     <form action={action} className="grid gap-12 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-10">
-        <fieldset className="space-y-4">
-          <legend className="mb-4 text-xs tracking-widest uppercase">Contact</legend>
+      <div className="space-y-6">
+        <fieldset className="space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
+          <legend className="float-left mb-5 w-full font-display text-2xl">Contact</legend>
           <Field label="Full name" error={err("fullName")}>
-            <input name="fullName" defaultValue={defaults.fullName} autoComplete="name" required className={input} aria-invalid={!!err("fullName")} />
+            <input
+              name="fullName"
+              defaultValue={defaults.fullName}
+              autoComplete="name"
+              required
+              className={input}
+              aria-invalid={!!err("fullName")}
+            />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Mobile number" error={err("phone")}>
-              <input name="phone" defaultValue={defaults.phone} type="tel" inputMode="tel" placeholder="01XXXXXXXXX" autoComplete="tel" required className={input} aria-invalid={!!err("phone")} />
+              <input
+                name="phone"
+                defaultValue={defaults.phone}
+                type="tel"
+                inputMode="tel"
+                placeholder="01XXXXXXXXX"
+                autoComplete="tel"
+                required
+                className={input}
+                aria-invalid={!!err("phone")}
+              />
             </Field>
             <Field label="Email (optional)" error={err("email")}>
-              <input name="email" defaultValue={defaults.email} type="email" autoComplete="email" className={input} aria-invalid={!!err("email")} />
+              <input
+                name="email"
+                defaultValue={defaults.email}
+                type="email"
+                autoComplete="email"
+                className={input}
+                aria-invalid={!!err("email")}
+              />
             </Field>
           </div>
         </fieldset>
 
-        <fieldset className="space-y-4">
-          <legend className="mb-4 text-xs tracking-widest uppercase">Delivery address</legend>
+        <fieldset className="space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
+          <legend className="float-left mb-5 w-full font-display text-2xl">Delivery address</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Division" error={err("division")}>
               <select
@@ -71,7 +95,12 @@ export function CheckoutForm({
               </select>
             </Field>
             <Field label="District" error={err("district")}>
-              <select name="district" value={district} onChange={(e) => setDistrict(e.target.value)} className={input}>
+              <select
+                name="district"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                className={input}
+              >
                 {(BD_LOCATIONS[division] ?? []).map((d) => (
                   <option key={d}>{d}</option>
                 ))}
@@ -79,20 +108,40 @@ export function CheckoutForm({
             </Field>
           </div>
           <Field label="Area / Thana" error={err("area")}>
-            <input name="area" placeholder="e.g. Dhanmondi" required className={input} aria-invalid={!!err("area")} />
+            <input
+              name="area"
+              placeholder="e.g. Dhanmondi"
+              required
+              className={input}
+              aria-invalid={!!err("area")}
+            />
           </Field>
           <Field label="Address" error={err("line1")}>
-            <input name="line1" placeholder="House, road, block, landmark" autoComplete="street-address" required className={input} aria-invalid={!!err("line1")} />
+            <input
+              name="line1"
+              placeholder="House, road, block, landmark"
+              autoComplete="street-address"
+              required
+              className={input}
+              aria-invalid={!!err("line1")}
+            />
           </Field>
           <Field label="Order note (optional)">
             <textarea name="note" rows={2} className={input} />
           </Field>
         </fieldset>
 
-        <fieldset>
-          <legend className="mb-4 text-xs tracking-widest uppercase">Payment</legend>
-          <label className="flex items-center gap-3 border border-ink bg-white p-4 text-sm">
-            <input type="radio" name="paymentMethod" value="cod" defaultChecked />
+        <fieldset className="rounded-[24px] bg-surface p-6 md:p-8">
+          <legend className="float-left mb-5 w-full font-display text-2xl">Payment</legend>
+          <label className="flex items-center gap-4 rounded-2xl border-2 border-ink p-4 text-sm">
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="cod"
+              defaultChecked
+              className="h-4 w-4 accent-ink"
+            />
+            <HandCoins size={22} strokeWidth={1.6} />
             <span>
               <span className="font-medium">Cash on Delivery</span>
               <span className="block text-stone">Pay in cash when your order arrives.</span>
@@ -102,18 +151,21 @@ export function CheckoutForm({
         </fieldset>
       </div>
 
-      <aside className="h-fit bg-paper p-6">
+      <aside className="h-fit rounded-[24px] bg-surface p-6 lg:sticky lg:top-24">
+        <p className="mb-5 font-display text-2xl">Your order</p>
         <ul className="space-y-4">
           {items.map((i) => (
             <li key={i.variantId} className="flex gap-3 text-sm">
-              <div className="relative h-20 w-16 shrink-0 bg-white">
-                {i.image && <Image src={i.image} alt="" fill sizes="64px" className="object-cover" />}
-                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] text-bone">
+              <div className="relative h-20 w-16 shrink-0 rounded-lg bg-canvas">
+                {i.image && (
+                  <Image src={i.image} alt="" fill sizes="64px" className="object-contain p-1" />
+                )}
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-surface">
                   {i.quantity}
                 </span>
               </div>
               <div className="flex-1">
-                <p>{i.title}</p>
+                <p className="font-medium">{i.title}</p>
                 <p className="text-stone">{i.label}</p>
               </div>
               <p className="tabular-nums">{formatPrice(i.unitPrice * i.quantity)}</p>
@@ -126,7 +178,7 @@ export function CheckoutForm({
             label={`Delivery (${district === "Dhaka" ? "inside Dhaka" : "outside Dhaka"})`}
             value={totals.shippingFee === 0 ? "Free" : formatPrice(totals.shippingFee)}
           />
-          <div className="flex justify-between border-t border-line pt-3 text-base font-medium">
+          <div className="flex justify-between border-t border-line pt-3 text-lg font-bold">
             <dt>Total</dt>
             <dd className="tabular-nums">{formatPrice(totals.total)}</dd>
           </div>
@@ -136,23 +188,29 @@ export function CheckoutForm({
             {state.error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="mt-6 w-full bg-ink py-4 text-sm tracking-widest text-bone uppercase hover:bg-oxide disabled:bg-stone"
-        >
-          {pending ? "Placing order…" : `Place order · ${formatPrice(totals.total)}`}
+        <button type="submit" disabled={pending} className="btn btn-dark mt-6 h-14 w-full">
+          {pending ? "Placing order…" : `Place order, ${formatPrice(totals.total)}`}
         </button>
-        <p className="mt-3 text-center text-xs text-stone">We&apos;ll call to confirm before dispatch.</p>
+        <p className="mt-3 text-center text-xs text-stone">
+          We&apos;ll call to confirm before dispatch.
+        </p>
       </aside>
     </form>
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block text-sm">
-      <span className="mb-1.5 block text-iron">{label}</span>
+      <span className="mb-1.5 block font-medium">{label}</span>
       {children}
       {error && <span className="mt-1 block text-xs text-oxide">{error}</span>}
     </label>

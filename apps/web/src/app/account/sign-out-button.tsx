@@ -12,7 +12,7 @@ export function SignOutButton() {
         router.push("/");
         router.refresh();
       }}
-      className="text-sm underline underline-offset-4 hover:text-oxide"
+      className="btn btn-light"
     >
       Sign out
     </button>

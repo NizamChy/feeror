@@ -14,8 +14,8 @@ export default async function SetupPage({ searchParams }: PageProps<"/setup">) {
 
   return (
     <>
-      <h1 className="mb-2 font-display text-2xl">Create the owner account</h1>
-      <p className="mb-6 text-sm text-stone">
+      <h1 className="font-display text-3xl">Create the owner account</h1>
+      <p className="mt-1.5 mb-7 text-sm text-stone">
         This one-time step creates the first admin. It disappears once an admin exists.
       </p>
       <SetupForm token={typeof token === "string" ? token : ""} />

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signIn, signUp } from "@ferror/auth/client";
 
-const input = "w-full border border-line bg-white px-3 py-3 text-sm outline-none focus:border-ink";
+const input = "field py-3.5";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
@@ -36,16 +36,16 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={onSubmit} className="space-y-4">
       {mode === "sign-up" && (
         <label className="block text-sm">
-          <span className="mb-1.5 block text-iron">Full name</span>
+          <span className="mb-1.5 block font-medium">Full name</span>
           <input name="name" required minLength={2} autoComplete="name" className={input} />
         </label>
       )}
       <label className="block text-sm">
-        <span className="mb-1.5 block text-iron">Email</span>
+        <span className="mb-1.5 block font-medium">Email</span>
         <input name="email" type="email" required autoComplete="email" className={input} />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block text-iron">Password</span>
+        <span className="mb-1.5 block font-medium">Password</span>
         <input
           name="password"
           type="password"
@@ -60,24 +60,21 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           {error}
         </p>
       )}
-      <button
-        disabled={pending}
-        className="w-full bg-ink py-4 text-sm tracking-widest text-bone uppercase hover:bg-oxide disabled:bg-stone"
-      >
+      <button disabled={pending} className="btn btn-dark h-13 w-full">
         {pending ? "Please wait…" : mode === "sign-in" ? "Sign in" : "Create account"}
       </button>
       <p className="text-center text-sm text-stone">
         {mode === "sign-in" ? (
           <>
             New to Ferror?{" "}
-            <Link href="/sign-up" className="text-ink underline underline-offset-4">
+            <Link href="/sign-up" className="font-semibold text-ink underline underline-offset-4">
               Create an account
             </Link>
           </>
         ) : (
           <>
             Already have an account?{" "}
-            <Link href="/sign-in" className="text-ink underline underline-offset-4">
+            <Link href="/sign-in" className="font-semibold text-ink underline underline-offset-4">
               Sign in
             </Link>
           </>

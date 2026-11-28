@@ -4,7 +4,20 @@ import Link from "next/link";
 import { and, db, desc, eq, ilike, schema, sql } from "@ferror/db";
 import { formatPrice } from "@ferror/ui/money";
 import { requireRole } from "@/lib/auth";
-import { btnPrimary, card, inputCls, PageHeader, td, th } from "@/components/ui";
+import { ImageOff, Plus, Shirt } from "lucide-react";
+import {
+  btnPrimary,
+  btnSecondary,
+  btnSm,
+  EmptyState,
+  PageHeader,
+  ProductStatusBadge,
+  SearchForm,
+  tableWrap,
+  td,
+  th,
+  tr,
+} from "@/components/ui";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -38,9 +51,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     .groupBy(p.id, schema.categories.name)
     .orderBy(desc(p.createdAt));
 
-  const tab = (s?: string) =>
-    `rounded px-3 py-1.5 text-sm ${status === s ? "bg-ink text-bone" : "border border-line bg-white hover:border-ink"}`;
-
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
@@ -48,69 +58,101 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         description={`${rows.length} products`}
         action={
           <Link href="/products/new" className={btnPrimary}>
+            <Plus size={18} strokeWidth={1.75} aria-hidden />
             Add product
           </Link>
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Link href="/products" className={tab(undefined)}>
-          All
-        </Link>
-        {STATUS.map((s) => (
-          <Link key={s} href={`/products?status=${s}`} className={`${tab(s)} capitalize`}>
-            {s}
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+          <Link href="/products" className="chip" data-active={status === undefined} aria-current={status === undefined ? "page" : undefined}>
+            All
           </Link>
-        ))}
-        <form className="ml-auto w-64">
-          {status && <input type="hidden" name="status" value={status} />}
-          <input name="q" defaultValue={q} placeholder="Search products" className={inputCls} />
-        </form>
+          {STATUS.map((s) => (
+            <Link
+              key={s}
+              href={`/products?status=${s}`}
+              className="chip capitalize"
+              data-active={status === s}
+              aria-current={status === s ? "page" : undefined}
+            >
+              {s}
+            </Link>
+          ))}
+        </nav>
+        <SearchForm label="Search products" placeholder="Search products" defaultValue={q} keep={{ status }} className="sm:ml-auto" />
       </div>
-      <div className={`${card} overflow-x-auto`}>
-        <table className="w-full text-sm">
-          <thead className="border-b border-line">
-            <tr>
-              <th className={th}>Product</th>
-              <th className={th}>Status</th>
-              <th className={th}>Category</th>
-              <th className={th}>Variants</th>
-              <th className={th}>Stock</th>
-              <th className={`${th} text-right`}>Price</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((r) => (
-              <tr key={r.id} className="hover:bg-paper">
-                <td className={td}>
-                  <Link href={`/products/${r.id}`} className="flex items-center gap-3 hover:underline">
-                    <span className="relative h-12 w-10 shrink-0 bg-paper">
-                      {r.image && <Image src={r.image} alt="" fill sizes="40px" className="object-cover" />}
-                    </span>
-                    {r.title}
-                  </Link>
-                </td>
-                <td className={td}>
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs capitalize ${r.status === "active" ? "bg-emerald-100 text-emerald-900" : r.status === "draft" ? "bg-amber-100 text-amber-900" : "bg-stone/20"}`}
-                  >
-                    {r.status}
-                  </span>
-                </td>
-                <td className={`${td} text-stone`}>{r.category ?? "—"}</td>
-                <td className={td}>{r.variants}</td>
-                <td className={`${td} ${r.stock === 0 ? "text-oxide" : ""}`}>{r.stock}</td>
-                <td className={`${td} text-right tabular-nums`}>
-                  {r.minPrice
-                    ? r.minPrice === r.maxPrice
-                      ? formatPrice(r.minPrice)
-                      : `${formatPrice(r.minPrice)} – ${formatPrice(r.maxPrice)}`
-                    : "—"}
-                </td>
+      <div className={tableWrap}>
+        {rows.length === 0 ? (
+          <EmptyState
+            icon={Shirt}
+            title="No products found"
+            description={q || status ? "Try a different search or filter." : "Add your first product to start selling."}
+            action={
+              q || status ? (
+                <Link href="/products" className={`${btnSecondary} ${btnSm}`}>
+                  Clear filters
+                </Link>
+              ) : (
+                <Link href="/products/new" className={`${btnPrimary} ${btnSm}`}>
+                  Add product
+                </Link>
+              )
+            }
+          />
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr>
+                <th className={th}>Product</th>
+                <th className={th}>Status</th>
+                <th className={th}>Category</th>
+                <th className={th}>Variants</th>
+                <th className={th}>Stock</th>
+                <th className={`${th} text-right`}>Price</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows.length === 0 && <p className="p-12 text-center text-sm text-stone">No products found.</p>}
+            </thead>
+            <tbody className="divide-y divide-line">
+              {rows.map((r) => (
+                <tr key={r.id} className={tr}>
+                  <td className={td}>
+                    <Link href={`/products/${r.id}`} className="group flex min-w-56 items-center gap-3">
+                      <span className="relative grid h-14 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-canvas text-stone">
+                        {r.image ? (
+                          <Image src={r.image} alt="" fill sizes="44px" className="object-cover" />
+                        ) : (
+                          <ImageOff size={16} strokeWidth={1.75} aria-hidden />
+                        )}
+                      </span>
+                      <span className="font-medium group-hover:underline">{r.title}</span>
+                    </Link>
+                  </td>
+                  <td className={td}>
+                    <ProductStatusBadge status={r.status} />
+                  </td>
+                  <td className={`${td} text-stone`}>{r.category ?? "—"}</td>
+                  <td className={`${td} tabular-nums`}>{r.variants}</td>
+                  <td className={td}>
+                    {r.stock === 0 ? (
+                      <span className="rounded-full bg-oxide/10 px-2.5 py-1 text-xs font-medium text-oxide-dark">
+                        Out of stock
+                      </span>
+                    ) : (
+                      <span className="tabular-nums">{r.stock}</span>
+                    )}
+                  </td>
+                  <td className={`${td} text-right whitespace-nowrap tabular-nums`}>
+                    {r.minPrice
+                      ? r.minPrice === r.maxPrice
+                        ? formatPrice(r.minPrice)
+                        : `${formatPrice(r.minPrice)} – ${formatPrice(r.maxPrice)}`
+                      : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );
