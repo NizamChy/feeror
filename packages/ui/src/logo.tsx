@@ -9,13 +9,13 @@ const OXIDE = "#A4442A";
 const INK = "#121212";
 const WHITE = "#FFFFFF";
 
-/** The forged F: a slanted oxide top bar over an ink stem, cut like struck steel. */
+/** The forged F: a slanted oxide top bar over a forward-leaning ink stem, cut like struck steel. */
 function MarkPaths({ ink }: { ink: string }) {
   return (
     <>
-      <path d="M9 7 H41 L35.5 15 H9 Z" fill={OXIDE} />
-      <path d="M9 7 H17 V36 L9 42 Z" fill={ink} />
-      <path d="M17 21.5 H33 L28.5 28 H17 Z" fill={ink} />
+      <path d="M15 7 H43 L37.5 15 H13.6 Z" fill={OXIDE} />
+      <path d="M15 7 H23 L18 36 L9 42 Z" fill={ink} />
+      <path d="M20 21.5 H35 L30.5 28 H19 Z" fill={ink} />
     </>
   );
 }
