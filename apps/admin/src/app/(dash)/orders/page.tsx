@@ -4,7 +4,8 @@ import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
 import { and, db, desc, eq, ilike, or, schema, sql } from "@ferror/db";
 import { formatPrice } from "@ferror/ui/money";
 import { requireRole } from "@/lib/auth";
-import { card, formatDate, inputCls, PageHeader, StatusBadge, td, th } from "@/components/ui";
+import { Inbox } from "lucide-react";
+import { EmptyState, formatDate, PageHeader, SearchForm, StatusBadge, tableWrap, td, th, tr } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Orders" };
 
@@ -42,33 +43,52 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   const count = (s?: OrderStatus) =>
     s ? (counts.find((c) => c.status === s)?.n ?? 0) : counts.reduce((a, c) => a + c.n, 0);
 
-  const tab = (s?: OrderStatus) =>
-    `rounded px-3 py-1.5 text-sm ${status === s ? "bg-ink text-bone" : "bg-white border border-line hover:border-ink"}`;
-
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Orders" description="Confirm COD orders by phone before packing." />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Link href="/orders" className={tab(undefined)}>
-          All ({count()})
-        </Link>
-        {STATUSES.map((s) => (
-          <Link key={s} href={`/orders?status=${s}`} className={tab(s)}>
-            {ORDER_STATUS_LABEL[s]} ({count(s)})
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <nav aria-label="Filter by status" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:pb-0">
+          <Link href="/orders" className="chip shrink-0" data-active={status === undefined} aria-current={status === undefined ? "page" : undefined}>
+            All <span className="tabular-nums opacity-60">{count()}</span>
           </Link>
-        ))}
-        <form className="ml-auto w-64">
-          {status && <input type="hidden" name="status" value={status} />}
-          <input name="q" defaultValue={q} placeholder="Number, phone or name" className={inputCls} />
-        </form>
+          {STATUSES.map((s) => (
+            <Link
+              key={s}
+              href={`/orders?status=${s}`}
+              className="chip shrink-0"
+              data-active={status === s}
+              aria-current={status === s ? "page" : undefined}
+            >
+              {ORDER_STATUS_LABEL[s]} <span className="tabular-nums opacity-60">{count(s)}</span>
+            </Link>
+          ))}
+        </nav>
+        <SearchForm
+          label="Search orders"
+          placeholder="Number, phone or name"
+          defaultValue={q}
+          keep={{ status }}
+          className="lg:ml-auto"
+        />
       </div>
 
-      <div className={`${card} overflow-x-auto`}>
+      <div className={tableWrap}>
         {orders.length === 0 ? (
-          <p className="p-12 text-center text-sm text-stone">No orders found.</p>
+          <EmptyState
+            icon={Inbox}
+            title="No orders found"
+            description={q || status ? "Try a different search or status filter." : "New orders will appear here."}
+            action={
+              q || status ? (
+                <Link href="/orders" className="btn btn-light !px-4 !py-2 !text-[13px]">
+                  Clear filters
+                </Link>
+              ) : undefined
+            }
+          />
         ) : (
           <table className="w-full text-sm">
-            <thead className="border-b border-line">
+            <thead>
               <tr>
                 <th className={th}>Order</th>
                 <th className={th}>Date</th>
@@ -81,28 +101,28 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
             </thead>
             <tbody className="divide-y divide-line">
               {orders.map((o) => (
-                <tr key={o.id} className="hover:bg-paper">
+                <tr key={o.id} className={tr}>
                   <td className={td}>
-                    <Link href={`/orders/${o.id}`} className="font-medium hover:underline">
+                    <Link href={`/orders/${o.id}`} className="font-medium whitespace-nowrap hover:underline">
                       {o.number}
                     </Link>
                   </td>
-                  <td className={`${td} text-stone`}>{formatDate(o.createdAt)}</td>
+                  <td className={`${td} whitespace-nowrap text-stone`}>{formatDate(o.createdAt)}</td>
                   <td className={td}>
                     {o.shippingAddress.fullName}
-                    <span className="block text-xs text-stone">
+                    <span className="block text-xs whitespace-nowrap text-stone">
                       {o.phone} · {o.shippingAddress.district}
                     </span>
                   </td>
-                  <td className={td}>{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
+                  <td className={`${td} tabular-nums`}>{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
                   <td className={td}>
-                    <span className="uppercase">{o.paymentMethod}</span>
+                    <span className="text-xs font-semibold uppercase">{o.paymentMethod}</span>
                     <span className="block text-xs text-stone capitalize">{o.paymentStatus}</span>
                   </td>
                   <td className={td}>
                     <StatusBadge status={o.status} />
                   </td>
-                  <td className={`${td} text-right tabular-nums`}>{formatPrice(o.total)}</td>
+                  <td className={`${td} text-right font-medium whitespace-nowrap tabular-nums`}>{formatPrice(o.total)}</td>
                 </tr>
               ))}
             </tbody>

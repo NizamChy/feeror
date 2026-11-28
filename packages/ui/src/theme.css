@@ -1,34 +1,201 @@
 /*
  * Ferror brand tokens (Tailwind v4).
  * Import after `@import "tailwindcss";` in each app's globals.css.
- * Fonts are loaded per app via next/font and exposed as --font-fraunces / --font-inter.
+ * Fonts are loaded per app via next/font and exposed as --font-display-face / --font-body.
  */
 @source "./";
 
 @theme {
-  --color-ink: #0e0e0e;
-  --color-bone: #f4f1ea;
+  /* Core palette: cool canvas, white surfaces, true ink, iron + oxide from the forge. */
+  --color-ink: #121212;
+  --color-canvas: #f2f2f0;
+  --color-surface: #ffffff;
+  --color-mist: #e9e8e4;
+  --color-line: #e3e2de;
+  --color-stone: #85817a;
+  --color-iron: #2b2d2f;
   --color-oxide: #a4442a;
   --color-oxide-dark: #84351f;
-  --color-iron: #2b2d2f;
-  --color-stone: #8a857c;
-  --color-line: #ddd8ce;
-  --color-paper: #faf8f4;
+  --color-success: #2f7a4f;
 
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Legacy names kept so older classes still resolve. */
+  --color-bone: #f6f5f2;
+  --color-paper: #fafaf8;
+
+  --font-display: var(--font-display-face), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   --tracking-brand: 0.28em;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.7s var(--ease-out-soft) both;
+  --animate-fade-in: fade-in 0.5s ease both;
+  --animate-sway: sway 3.2s ease-in-out infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-drawer-in: drawer-in 0.45s var(--ease-out-soft) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-1.6deg);
+    }
+    50% {
+      transform: rotate(1.6deg);
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
 }
 
 @layer base {
   html {
     color: var(--color-ink);
-    background: var(--color-bone);
+    background: var(--color-canvas);
     -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
   }
   ::selection {
-    background: var(--color-oxide);
-    color: var(--color-bone);
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-oxide);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Pill buttons, used across storefront and admin. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.8rem 1.6rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s var(--ease-out-soft);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .btn-dark {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+  .btn-dark:hover:not(:disabled) {
+    background: var(--color-iron);
+  }
+  .btn-light {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+  }
+  .btn-light:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .btn-ghost {
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-surface);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(18 18 18 / 0.06);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .chip:hover {
+    border-color: var(--color-ink);
+  }
+  .chip[data-active="true"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-surface);
   }
 }

@@ -12,7 +12,8 @@
     "migrate": "drizzle-kit migrate",
     "studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
-    "seed": "node scripts/seed.ts"
+    "seed": "node scripts/seed.ts",
+    "seed:kids": "node scripts/seed-kids.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

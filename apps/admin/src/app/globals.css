@@ -1,8 +1,21 @@
 @import "tailwindcss";
 @import "@ferror/ui/theme.css";
 
+@theme {
+  --animate-drawer-left: drawer-left 0.4s var(--ease-out-soft) both;
+
+  @keyframes drawer-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
 body {
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -11,5 +24,8 @@ body {
   aside,
   header {
     display: none !important;
+  }
+  body {
+    background: #fff;
   }
 }

@@ -12,8 +12,10 @@ export function Price({
   const onSale = !!compareAt && compareAt > amount;
   return (
     <span className={`whitespace-nowrap tabular-nums ${className}`}>
-      {onSale && <s className="mr-2 text-stone">{formatPrice(compareAt!)}</s>}
       <span className={onSale ? "text-oxide" : ""}>{formatPrice(amount)}</span>
+      {onSale && (
+        <s className="ml-2 text-[0.85em] font-normal text-stone">{formatPrice(compareAt!)}</s>
+      )}
     </span>
   );
 }

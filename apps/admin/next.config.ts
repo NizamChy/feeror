@@ -9,7 +9,10 @@ config({ path: resolve(process.cwd(), "../../.env"), quiet: true });
 const nextConfig: NextConfig = {
   transpilePackages: ["@ferror/ui", "@ferror/core", "@ferror/db", "@ferror/auth"],
   // Admin thumbnails do not need optimisation; serve images as-is.
-  images: { unoptimized: true },
+  images: {
+    unoptimized: true,
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

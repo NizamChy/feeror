@@ -1,13 +1,15 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Newspaper, Settings, TicketPercent, Undo2, UserCog, type LucideIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth";
-import { card, PageHeader } from "@/components/ui";
+import { btnSecondary, btnSm, card, EmptyState, PageHeader } from "@/components/ui";
 
-const PLANNED: Record<string, { title: string; phase: string; body: string }> = {
-  returns: { title: "Returns", phase: "Phase 2", body: "Return and exchange requests, refunds, and restocking." },
-  coupons: { title: "Coupons", phase: "Phase 3", body: "Percentage, fixed and free-delivery codes with limits and expiry." },
-  content: { title: "Content", phase: "Phase 3", body: "Homepage banners, announcement bar, lookbook and policy pages." },
-  staff: { title: "Staff", phase: "Phase 3", body: "Invite staff and managers and set their permissions." },
-  settings: { title: "Settings", phase: "Phase 2", body: "Store details, delivery zones, payment and courier keys." },
+const PLANNED: Record<string, { title: string; phase: string; body: string; icon: LucideIcon }> = {
+  returns: { title: "Returns", phase: "Phase 2", body: "Return and exchange requests, refunds, and restocking.", icon: Undo2 },
+  coupons: { title: "Coupons", phase: "Phase 3", body: "Percentage, fixed and free-delivery codes with limits and expiry.", icon: TicketPercent },
+  content: { title: "Content", phase: "Phase 3", body: "Homepage banners, announcement bar, lookbook and policy pages.", icon: Newspaper },
+  staff: { title: "Staff", phase: "Phase 3", body: "Invite staff and managers and set their permissions.", icon: UserCog },
+  settings: { title: "Settings", phase: "Phase 2", body: "Store details, delivery zones, payment and courier keys.", icon: Settings },
 };
 
 export default async function PlannedSection({ params }: PageProps<"/[section]">) {
@@ -17,9 +19,17 @@ export default async function PlannedSection({ params }: PageProps<"/[section]">
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title={info.title} />
-      <div className={`${card} p-10 text-center`}>
-        <p className="text-xs tracking-widest text-oxide uppercase">Planned for {info.phase}</p>
-        <p className="mt-3 text-iron">{info.body}</p>
+      <div className={`${card} animate-fade-up`}>
+        <EmptyState
+          icon={info.icon}
+          title={`Planned for ${info.phase}`}
+          description={info.body}
+          action={
+            <Link href="/" className={`${btnSecondary} ${btnSm}`}>
+              Back to dashboard
+            </Link>
+          }
+        />
       </div>
     </div>
   );

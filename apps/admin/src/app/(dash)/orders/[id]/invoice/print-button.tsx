@@ -1,12 +1,12 @@
 "use client";
 
+import { Printer } from "lucide-react";
+
 export function PrintButton() {
   return (
-    <button
-      onClick={() => window.print()}
-      className="mx-auto mt-8 block rounded bg-ink px-6 py-2 text-sm text-bone print:hidden"
-    >
-      Print
+    <button onClick={() => window.print()} className="btn btn-dark mx-auto mt-10 flex print:hidden">
+      <Printer size={16} strokeWidth={1.75} aria-hidden />
+      Print invoice
     </button>
   );
 }

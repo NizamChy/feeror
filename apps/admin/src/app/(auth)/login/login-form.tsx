@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CircleAlert, LoaderCircle } from "lucide-react";
 import { signIn } from "@ferror/auth/client";
-
-const input = "w-full border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-ink";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -30,15 +29,21 @@ export function LoginForm({ next }: { next: string }) {
       }}
     >
       <label className="block text-sm">
-        <span className="mb-1 block text-iron">Email</span>
-        <input name="email" type="email" required autoComplete="email" className={input} />
+        <span className="mb-1.5 block text-[13px] font-medium text-iron">Email</span>
+        <input name="email" type="email" required autoComplete="email" className="field" />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-iron">Password</span>
-        <input name="password" type="password" required autoComplete="current-password" className={input} />
+        <span className="mb-1.5 block text-[13px] font-medium text-iron">Password</span>
+        <input name="password" type="password" required autoComplete="current-password" className="field" />
       </label>
-      {error && <p className="text-sm text-oxide">{error}</p>}
-      <button disabled={pending} className="w-full bg-ink py-3 text-sm text-bone hover:bg-oxide disabled:bg-stone">
+      {error && (
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-oxide">
+          <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
+          {error}
+        </p>
+      )}
+      <button disabled={pending} className="btn btn-dark w-full !py-3.5">
+        {pending && <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />}
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>

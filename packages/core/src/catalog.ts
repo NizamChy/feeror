@@ -1,3 +1,4 @@
+import { displayImage } from "./demo-photos.ts";
 import { and, asc, desc, eq, ilike, inArray, or, sql, db, schema } from "@ferror/db";
 
 const { products, productVariants, categories } = schema;
@@ -95,8 +96,8 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
       id: r.id,
       slug: r.slug,
       title: r.title,
-      image: imgs[0]?.url ?? null,
-      hoverImage: imgs[1]?.url ?? null,
+      image: displayImage(imgs[0]?.url),
+      hoverImage: displayImage(imgs[1]?.url),
       minPrice: r.minPrice,
       compareAtPrice: r.compareAtPrice ? Number(r.compareAtPrice) : null,
       colours: (r.colours ?? []).filter(Boolean),
@@ -106,7 +107,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
 }
 
 export async function getProductBySlug(slug: string) {
-  return db.query.products.findFirst({
+  const product = await db.query.products.findFirst({
     where: and(eq(products.slug, slug), eq(products.status, "active")),
     with: {
       category: true,
@@ -119,6 +120,12 @@ export async function getProductBySlug(slug: string) {
       images: { orderBy: (i, { asc }) => [asc(i.position)] },
     },
   });
+  return (
+    product && {
+      ...product,
+      images: product.images.map((i) => ({ ...i, url: displayImage(i.url) })),
+    }
+  );
 }
 
 export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
@@ -136,8 +143,12 @@ export async function getCategoryBySlug(slug: string) {
   });
 }
 
-/** Distinct sizes and colours present on active products (for filters). */
-export async function listFilterValues() {
+/** Distinct sizes and colours on active products, scoped to a category or department (for filters). */
+export async function listFilterValues(scope: { categorySlug?: string; gender?: Gender } = {}) {
+  const where = [eq(products.status, "active"), eq(productVariants.isActive, true)];
+  if (scope.categorySlug) where.push(eq(categories.slug, scope.categorySlug));
+  if (scope.gender)
+    where.push(or(eq(products.gender, scope.gender), eq(products.gender, "unisex"))!);
   const rows = await db
     .select({
       size: sql<string | null>`${productVariants.options}->>'Size'`,
@@ -145,10 +156,13 @@ export async function listFilterValues() {
     })
     .from(productVariants)
     .innerJoin(products, eq(products.id, productVariants.productId))
-    .where(and(eq(products.status, "active"), eq(productVariants.isActive, true)));
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(...where));
   const order = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
   const sizes = [...new Set(rows.map((r) => r.size).filter((s): s is string => !!s))].sort(
-    (a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b),
+    (a, b) =>
+      (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) ||
+      a.localeCompare(b, "en", { numeric: true }),
   );
   const colours = [...new Set(rows.map((r) => r.colour).filter((c): c is string => !!c))].sort();
   return { sizes, colours };
@@ -166,5 +180,13 @@ export async function getCartVariants(variantIds: string[]) {
       },
     },
   });
-  return variants.filter((v) => v.isActive && v.product.status === "active");
+  return variants
+    .filter((v) => v.isActive && v.product.status === "active")
+    .map((v) => ({
+      ...v,
+      product: {
+        ...v.product,
+        images: v.product.images.map((i) => ({ ...i, url: displayImage(i.url) })),
+      },
+    }));
 }

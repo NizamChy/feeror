@@ -6,6 +6,7 @@ import {
   listFilterValues,
   listProducts,
   listVisibleCategories,
+  type Gender,
   type ProductFilters,
 } from "@ferror/core/catalog";
 
@@ -38,9 +39,9 @@ export async function cachedCategory(slug: string) {
   return (await getCategoryBySlug(slug)) ?? null;
 }
 
-export async function cachedFilterValues() {
+export async function cachedFilterValues(scope: { categorySlug?: string; gender?: Gender } = {}) {
   "use cache";
   cacheTag("catalog");
   cacheLife("hours");
-  return listFilterValues();
+  return listFilterValues(scope);
 }

@@ -2,15 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { LucideIcon } from "lucide-react";
 
-export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function NavLink({
+  href,
+  icon: Icon,
+  children,
+  onNavigate,
+}: {
+  href: string;
+  icon?: LucideIcon;
+  children: React.ReactNode;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
-  const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   return (
     <Link
       href={href}
-      className={`block rounded px-2 py-1.5 ${active ? "bg-bone/15 text-bone" : "text-bone/75 hover:bg-bone/10 hover:text-bone"}`}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm transition-colors duration-200 ${
+        active ? "bg-ink font-medium text-surface" : "text-iron hover:bg-canvas hover:text-ink"
+      }`}
     >
+      {Icon && <Icon size={18} strokeWidth={1.75} aria-hidden className={active ? "" : "text-stone"} />}
       {children}
     </Link>
   );
