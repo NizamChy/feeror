@@ -4,6 +4,7 @@ import { z } from "zod";
 import { slugify } from "@ferror/core";
 import { asc, db, eq, schema, sql } from "@ferror/db";
 import { requireRole } from "@/lib/auth";
+import { SubmitButton } from "@/components/submit-button";
 import { refreshStorefront } from "@/lib/storefront";
 import { FolderTree, Plus } from "lucide-react";
 import {
@@ -134,7 +135,7 @@ export default async function CategoriesPage() {
                     />
                     <span className="text-stone tabular-nums">{c.products}</span>
                     {canEdit ? (
-                      <button className={`${btnSecondary} !px-4 !py-2 !text-xs`}>Save</button>
+                      <SubmitButton className={`${btnSecondary} !px-4 !py-2 !text-xs`}>Save</SubmitButton>
                     ) : (
                       <span />
                     )}
@@ -166,10 +167,10 @@ export default async function CategoriesPage() {
             <label className="flex h-[46px] items-center gap-2 text-sm">
               <input name="isVisible" type="checkbox" defaultChecked className="h-4 w-4 accent-ink" /> Visible
             </label>
-            <button className={btnPrimary}>
+            <SubmitButton className={btnPrimary} pendingLabel="Adding" doneLabel="Added">
               <Plus size={18} strokeWidth={1.75} aria-hidden />
               Add
-            </button>
+            </SubmitButton>
           </form>
         </section>
       )}
