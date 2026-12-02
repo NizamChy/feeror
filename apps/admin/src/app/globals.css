@@ -3,6 +3,10 @@
 
 @theme {
   --animate-drawer-left: drawer-left 0.4s var(--ease-out-soft) both;
+  --animate-drawer-left-out: drawer-left-out 0.22s ease-in both;
+  --animate-fade-out: fade-out 0.22s ease both;
+  --animate-page-in: page-in 0.4s var(--ease-out-soft) both;
+  --animate-pop: pop 0.35s var(--ease-out-soft) both;
 
   @keyframes drawer-left {
     from {
@@ -11,6 +15,105 @@
     to {
       transform: none;
     }
+  }
+  @keyframes drawer-left-out {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Skeleton block: a soft shimmer that sweeps across while a page loads. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--color-mist);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Top progress bar shown while a route is loading. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 2.5px;
+  pointer-events: none;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--color-oxide), var(--color-ink));
+  box-shadow: 0 0 8px rgb(164 68 42 / 0.45);
+  transition:
+    transform 0.3s var(--ease-out-soft),
+    opacity 0.3s ease;
+}
+
+/* While a navigation is pending, the current page dims so the click is clearly registered. */
+html[data-nav-pending] main {
+  opacity: 0.55;
+  transition: opacity 0.2s ease 0.12s;
+}
+main {
+  transition: opacity 0.2s ease;
+}
+
+/* Pending dot on sidebar links; delayed so fast navigations do not flash it. */
+.link-hint {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0;
+}
+.link-hint[data-pending="true"] {
+  animation:
+    hint-in 0.2s ease 0.1s forwards,
+    hint-pulse 0.9s ease-in-out 0.3s infinite;
+}
+@keyframes hint-in {
+  to {
+    opacity: 0.7;
+  }
+}
+@keyframes hint-pulse {
+  50% {
+    opacity: 0.2;
   }
 }
 

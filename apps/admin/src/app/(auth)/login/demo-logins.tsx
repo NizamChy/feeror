@@ -39,8 +39,10 @@ export function DemoLogins({ next }: { next: string }) {
                 setBusy(a.email);
                 setError(null);
                 const res = await signIn.email({ email: a.email, password: DEMO_PASSWORD });
-                setBusy(null);
-                if (res.error) return setError(res.error.message ?? "Sign in failed");
+                if (res.error) {
+                  setBusy(null);
+                  return setError(res.error.message ?? "Sign in failed");
+                }
                 router.push(next);
                 router.refresh();
               }}

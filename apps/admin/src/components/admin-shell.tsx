@@ -1,8 +1,9 @@
 "use client";
 
+import Form from "next/form";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Boxes,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@ferror/ui/logo";
 import { NavLink } from "./nav-link";
+import { NavProgress } from "./nav-progress";
 import { SignOutButton } from "./sign-out-button";
 import { initials } from "./ui";
 
@@ -120,12 +122,26 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // "closing" keeps the drawer mounted long enough to play its exit animation.
+  const [drawer, setDrawer] = useState<"closed" | "open" | "closing">("closed");
+  const closeTimer = useRef<number | undefined>(undefined);
+  const open = drawer === "open";
+  const close = useCallback(() => {
+    setDrawer((d) => (d === "open" ? "closing" : d));
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setDrawer("closed"), 220);
+  }, []);
+  const openDrawer = () => {
+    window.clearTimeout(closeTimer.current);
+    setDrawer("open");
+  };
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -134,10 +150,13 @@ export function AdminShell({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, close]);
 
   return (
     <div className="min-h-screen bg-canvas lg:pl-64 print:bg-white print:pl-0">
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex print:hidden">
         <Link href="/" className="flex h-16 shrink-0 items-center px-6" aria-label="Ferror admin home">
@@ -147,29 +166,33 @@ export function AdminShell({
       </aside>
 
       {/* Mobile drawer */}
-      {open && (
+      {drawer !== "closed" && (
         <div className="fixed inset-0 z-50 lg:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button
             type="button"
             aria-label="Close menu"
             tabIndex={-1}
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 animate-fade-in bg-ink/30"
+            onClick={close}
+            className={`absolute inset-0 bg-ink/30 ${open ? "animate-fade-in" : "animate-fade-out"}`}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] animate-drawer-left flex-col bg-surface shadow-xl">
+          <aside
+            className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl ${
+              open ? "animate-drawer-left" : "animate-drawer-left-out"
+            }`}
+          >
             <div className="flex h-16 shrink-0 items-center justify-between px-5">
               <Logo className="h-8 w-auto" />
               <button
                 type="button"
                 autoFocus
-                onClick={() => setOpen(false)}
+                onClick={close}
                 aria-label="Close menu"
-                className="grid h-9 w-9 place-items-center rounded-full text-iron hover:bg-canvas"
+                className="grid h-9 w-9 place-items-center rounded-full text-iron transition-[background-color,transform] hover:bg-canvas active:scale-90"
               >
                 <X size={18} strokeWidth={1.75} aria-hidden />
               </button>
             </div>
-            <SidebarBody user={user} onNavigate={() => setOpen(false)} />
+            <SidebarBody user={user} onNavigate={close} />
           </aside>
         </div>
       )}
@@ -178,15 +201,15 @@ export function AdminShell({
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6 lg:px-8 print:hidden">
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={openDrawer}
             aria-label="Open menu"
             aria-expanded={open}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-iron lg:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-iron transition-[border-color,transform] hover:border-ink active:scale-90 lg:hidden"
           >
             <Menu size={18} strokeWidth={1.75} aria-hidden />
           </button>
           <span className="truncate text-sm font-medium md:hidden">{currentLabel(pathname)}</span>
-          <form action="/orders" role="search" className="relative hidden w-full max-w-sm md:block">
+          <Form action="/orders" role="search" className="relative hidden w-full max-w-sm md:block">
             <Search
               size={16}
               strokeWidth={1.75}
@@ -200,7 +223,7 @@ export function AdminShell({
               placeholder="Search orders by number, phone or name"
               className="field !rounded-full !py-2.5 !pl-10"
             />
-          </form>
+          </Form>
           <a
             href={storeUrl}
             target="_blank"

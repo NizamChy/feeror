@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { ArrowLeft, Search, type LucideIcon } from "lucide-react";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
@@ -34,7 +35,7 @@ export function PageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-8 flex animate-fade-in flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {back && (
           <Link
@@ -135,7 +136,7 @@ export function StatTile({
   return (
     <Link
       href={href}
-      className={`${card} group flex flex-col gap-4 p-5 transition-colors duration-300 hover:border-ink`}
+      className={`${card} group flex flex-col gap-4 p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_8px_24px_-12px_rgb(18_18_18/0.25)] active:translate-y-0 active:scale-[0.99]`}
     >
       <span className="flex items-center justify-between">
         <span className="text-sm text-stone">{label}</span>
@@ -189,7 +190,7 @@ export function SearchForm({
   className?: string;
 }) {
   return (
-    <form role="search" className={`relative w-full sm:w-72 ${className}`}>
+    <Form action="" role="search" className={`relative w-full sm:w-72 ${className}`}>
       {Object.entries(keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
       <Search
         size={16}
@@ -205,7 +206,7 @@ export function SearchForm({
         aria-label={label}
         className="field !rounded-full !py-2.5 !pl-10"
       />
-    </form>
+    </Form>
   );
 }
 
@@ -248,4 +249,86 @@ export function formatDate(d: Date) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/* ---------- Loading skeletons (used by each route's loading.tsx) ---------- */
+
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <span aria-hidden className={`skeleton block ${className}`} />;
+}
+
+/** Wraps a skeleton page: announces loading to screen readers and fades in only if loading is slow. */
+export function LoadingPage({ children, width = "max-w-6xl" }: { children: React.ReactNode; width?: string }) {
+  return (
+    <div role="status" aria-label="Loading" className={`mx-auto ${width} animate-[fade-in_0.3s_ease_0.08s_both]`}>
+      {children}
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
+
+export function PageHeaderSkeleton({ action = false, back = false }: { action?: boolean; back?: boolean }) {
+  return (
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="space-y-3">
+        {back && <Skeleton className="h-4 w-24" />}
+        <Skeleton className="h-9 w-56 sm:h-10" />
+        <Skeleton className="h-4 w-72 max-w-[70vw]" />
+      </div>
+      {action && <Skeleton className="h-11 w-36 rounded-full" />}
+    </div>
+  );
+}
+
+export function FilterBarSkeleton({ chips = 4 }: { chips?: number }) {
+  return (
+    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: chips }, (_, i) => (
+          <Skeleton key={i} className="h-9 w-20 rounded-full" />
+        ))}
+      </div>
+      <Skeleton className="h-11 w-full rounded-full sm:ml-auto sm:w-72" />
+    </div>
+  );
+}
+
+export function TableSkeleton({ rows = 8, cols = 5, thumb = false }: { rows?: number; cols?: number; thumb?: boolean }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="flex gap-6 border-b border-line px-4 py-3.5">
+        {Array.from({ length: cols }, (_, i) => (
+          <Skeleton key={i} className={`h-3 ${i === 0 ? "w-32" : "w-16"}`} />
+        ))}
+      </div>
+      <div className="divide-y divide-line">
+        {Array.from({ length: rows }, (_, r) => (
+          <div key={r} className="flex items-center gap-6 px-4 py-3.5">
+            <span className="flex w-56 shrink-0 items-center gap-3">
+              {thumb && <Skeleton className="h-14 w-11 shrink-0" />}
+              <Skeleton className="h-4 flex-1" />
+            </span>
+            {Array.from({ length: cols - 1 }, (_, c) => (
+              <Skeleton key={c} className={`h-4 ${c === cols - 2 ? "ml-auto w-20" : "w-16"} ${c > 1 ? "hidden md:block" : ""}`} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function CardSkeleton({ lines = 4, className = "" }: { lines?: number; className?: string }) {
+  return (
+    <div className={`${card} overflow-hidden ${className}`}>
+      <div className="border-b border-line px-5 py-4">
+        <Skeleton className="h-4 w-32" />
+      </div>
+      <div className="space-y-4 p-5">
+        {Array.from({ length: lines }, (_, i) => (
+          <Skeleton key={i} className={`h-4 ${i % 3 === 2 ? "w-2/3" : "w-full"}`} />
+        ))}
+      </div>
+    </div>
+  );
 }

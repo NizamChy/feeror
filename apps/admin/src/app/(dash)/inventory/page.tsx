@@ -5,6 +5,7 @@ import { z } from "zod";
 import { adjustStock, AdminError } from "@ferror/core/admin";
 import { and, asc, db, eq, ilike, or, schema, sql } from "@ferror/db";
 import { requireRole } from "@/lib/auth";
+import { SubmitButton } from "@/components/submit-button";
 import { refreshStorefront } from "@/lib/storefront";
 import { Boxes, PackageCheck } from "lucide-react";
 import {
@@ -162,7 +163,9 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
                           <option value="restock">Restock</option>
                           <option value="adjustment">Correction</option>
                         </select>
-                        <button className={`${btnSecondary} !px-4 !py-2 !text-xs`}>Apply</button>
+                        <SubmitButton className={`${btnSecondary} !px-4 !py-2 !text-xs`} doneLabel="Done">
+                          Apply
+                        </SubmitButton>
                       </form>
                     </td>
                   </tr>

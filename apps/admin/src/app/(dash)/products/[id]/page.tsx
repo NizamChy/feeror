@@ -4,6 +4,7 @@ import { displayImage } from "@ferror/core/demo-photos";
 import { notFound } from "next/navigation";
 import { asc, db, eq, schema } from "@ferror/db";
 import { requireRole } from "@/lib/auth";
+import { SubmitButton } from "@/components/submit-button";
 import { storefrontUrl } from "@/lib/storefront";
 import { ActionForm } from "@/components/action-form";
 import { ArrowUpRight, Trash2 } from "lucide-react";
@@ -229,7 +230,9 @@ export default async function EditProductPage({ params, searchParams }: PageProp
                 <input type="checkbox" name="confirm" required className="h-4 w-4 accent-oxide" /> I understand
                 this cannot be undone
               </label>
-              <button className={`${btnDanger} ${btnSm}`}>Delete product</button>
+              <SubmitButton className={`${btnDanger} ${btnSm}`} pendingLabel="Deleting…" doneLabel={null}>
+                Delete product
+              </SubmitButton>
             </form>
           </div>
         </section>

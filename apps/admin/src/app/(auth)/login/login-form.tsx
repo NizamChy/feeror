@@ -22,8 +22,10 @@ export function LoginForm({ next }: { next: string }) {
           email: String(f.get("email")),
           password: String(f.get("password")),
         });
-        setPending(false);
-        if (res.error) return setError(res.error.message ?? "Sign in failed");
+        if (res.error) {
+          setPending(false);
+          return setError(res.error.message ?? "Sign in failed");
+        }
         router.push(next);
         router.refresh();
       }}
