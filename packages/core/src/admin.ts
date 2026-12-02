@@ -1,4 +1,4 @@
-import { and, eq, sql, db, schema, type Tx } from "@ferror/db";
+import { and, eq, sql, db, schema, type Tx } from "@feeror/db";
 import { canTransition, restocksOn, type OrderStatus } from "./order-status.ts";
 
 const { orders, orderItems, orderEvents, productVariants, inventoryMovements, payments } = schema;

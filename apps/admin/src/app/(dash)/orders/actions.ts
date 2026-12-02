@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
-import { AdminError, changeOrderStatus } from "@ferror/core/admin";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "@feeror/core";
+import { AdminError, changeOrderStatus } from "@feeror/core/admin";
 import { requireRole } from "@/lib/auth";
 import { refreshStorefront } from "@/lib/storefront";
 

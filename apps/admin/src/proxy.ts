@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionCookie } from "@ferror/auth";
+import { getSessionCookie } from "@feeror/auth";
 
 /** Optimistic gate: bounce visitors without a session cookie. Real role checks run on the server. */
 export function proxy(request: NextRequest) {
-  if (!getSessionCookie(request, { cookiePrefix: "ferror" })) {
+  if (!getSessionCookie(request, { cookiePrefix: "feeror" })) {
     const url = new URL("/login", request.url);
     if (request.nextUrl.pathname !== "/") url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);

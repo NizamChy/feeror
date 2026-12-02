@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { CircleAlert, CircleCheck, Info, Lock, LoaderCircle } from "lucide-react";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "@feeror/core";
 import { btnPrimary, Field, inputCls } from "@/components/ui";
 import { changeStatusAction } from "../actions";
 

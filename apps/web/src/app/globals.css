@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@ferror/ui/theme.css";
+@import "@feeror/ui/theme.css";
 
 body {
   background: var(--color-canvas);

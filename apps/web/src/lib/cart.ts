@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { CART_COOKIE, parseCart, serializeCart, type CartLine } from "@ferror/core";
-import { getCartVariants } from "@ferror/core/catalog";
+import { CART_COOKIE, parseCart, serializeCart, type CartLine } from "@feeror/core";
+import { getCartVariants } from "@feeror/core/catalog";
 
 export async function readCart(): Promise<CartLine[]> {
   return parseCart((await cookies()).get(CART_COOKIE)?.value);
@@ -56,7 +56,7 @@ export async function readCartItems(): Promise<CartItem[]> {
 }
 
 /** Order numbers placed from this browser, so guests can view their confirmation page. */
-export const ORDERS_COOKIE = "ferror_orders";
+export const ORDERS_COOKIE = "feeror_orders";
 
 export async function rememberOrder(number: string) {
   const store = await cookies();

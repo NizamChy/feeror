@@ -1,6 +1,6 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import type { Gender, ProductSort } from "@ferror/core/catalog";
+import type { Gender, ProductSort } from "@feeror/core/catalog";
 import { cachedFilterValues, cachedProducts } from "@/lib/data";
 import { ProductCard, swatchColour } from "./product-card";
 import { SortSelect } from "./sort-select";

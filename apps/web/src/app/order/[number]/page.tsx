@@ -3,8 +3,8 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getOrderByNumber } from "@ferror/core/checkout";
-import { formatPrice } from "@ferror/ui/money";
+import { getOrderByNumber } from "@feeror/core/checkout";
+import { formatPrice } from "@feeror/ui/money";
 import { placedOrders } from "@/lib/cart";
 import { getUser } from "@/lib/session";
 

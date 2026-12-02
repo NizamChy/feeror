@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
 config({ path: resolve(process.cwd(), "../../.env"), quiet: true });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@ferror/ui", "@ferror/core", "@ferror/db", "@ferror/auth"],
+  transpilePackages: ["@feeror/ui", "@feeror/core", "@feeror/db", "@feeror/auth"],
   cacheComponents: true,
   partialPrefetching: true,
   images: {

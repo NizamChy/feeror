@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { signIn, signUp } from "@ferror/auth/client";
+import { signIn, signUp } from "@feeror/auth/client";
 
 const input = "field py-3.5";
 
@@ -66,7 +66,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       <p className="text-center text-sm text-stone">
         {mode === "sign-in" ? (
           <>
-            New to Ferror?{" "}
+            New to Feeror?{" "}
             <Link href="/sign-up" className="font-semibold text-ink underline underline-offset-4">
               Create an account
             </Link>

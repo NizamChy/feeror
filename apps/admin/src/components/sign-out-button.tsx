@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle, LogOut } from "lucide-react";
-import { signOut } from "@ferror/auth/client";
+import { signOut } from "@feeror/auth/client";
 
 export function SignOutButton() {
   const router = useRouter();

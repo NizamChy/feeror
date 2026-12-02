@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { asc, db, schema } from "@ferror/db";
+import { asc, db, schema } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { card, CardHeader, Field, inputCls, PageHeader } from "@/components/ui";

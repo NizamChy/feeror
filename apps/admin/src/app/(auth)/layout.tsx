@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Logo } from "@ferror/ui/logo";
+import { Logo } from "@feeror/ui/logo";
 
 const PHOTO = "https://images.unsplash.com/photo-1603400521630-9f2de124b33b?w=1200&q=80";
 
@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative flex h-full flex-col justify-between p-12">
           <Logo tone="light" className="h-10 w-auto self-start" />
           <p className="max-w-md animate-fade-up font-display text-4xl leading-tight text-white xl:text-5xl">
-            The back office for Ferror.
+            The back office for Feeror.
           </p>
         </div>
       </div>

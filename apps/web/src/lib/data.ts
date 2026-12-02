@@ -8,7 +8,7 @@ import {
   listVisibleCategories,
   type Gender,
   type ProductFilters,
-} from "@ferror/core/catalog";
+} from "@feeror/core/catalog";
 
 /** Every storefront catalogue read is cached and tagged "catalog"; admin edits refresh it. */
 export async function cachedProducts(filters: ProductFilters) {

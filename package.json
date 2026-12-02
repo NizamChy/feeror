@@ -1,7 +1,7 @@
 {
-  "name": "ferror",
+  "name": "feeror",
   "private": true,
-  "description": "Ferror: fashion e-commerce platform (storefront, admin, commerce core)",
+  "description": "Feeror: fashion e-commerce platform (storefront, admin, commerce core)",
   "packageManager": "npm@12.2.1",
   "workspaces": [
     "apps/*",
@@ -12,12 +12,12 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "db:generate": "npm run generate -w @ferror/db",
-    "db:migrate": "npm run migrate -w @ferror/db",
-    "db:studio": "npm run studio -w @ferror/db",
+    "db:generate": "npm run generate -w @feeror/db",
+    "db:migrate": "npm run migrate -w @feeror/db",
+    "db:studio": "npm run studio -w @feeror/db",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\"",
-    "db:seed": "npm run seed -w @ferror/db --",
-    "db:seed-kids": "npm run seed:kids -w @ferror/db",
+    "db:seed": "npm run seed -w @feeror/db --",
+    "db:seed-kids": "npm run seed:kids -w @feeror/db",
     "test": "turbo run test",
     "seed:demo": "node packages/auth/scripts/seed-demo.ts",
     "images:render": "node packages/db/scripts/render-images.ts"

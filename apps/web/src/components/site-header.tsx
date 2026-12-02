@@ -1,8 +1,8 @@
 import { ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { cartCount } from "@ferror/core";
-import { Logo } from "@ferror/ui/logo";
+import { cartCount } from "@feeror/core";
+import { Logo } from "@feeror/ui/logo";
 import { readCart } from "@/lib/cart";
 import { cachedCategories } from "@/lib/data";
 import { getUser } from "@/lib/session";
@@ -92,11 +92,11 @@ export async function SiteHeader() {
             <div className="lg:hidden">
               <SearchButton />
             </div>
-            <Link href="/" aria-label="Ferror home" className="hidden lg:block">
+            <Link href="/" aria-label="Feeror home" className="hidden lg:block">
               <Logo className="h-10 w-auto" />
             </Link>
           </div>
-          <Link href="/" aria-label="Ferror home" className="lg:hidden">
+          <Link href="/" aria-label="Feeror home" className="lg:hidden">
             <Logo className="h-9 w-auto" />
           </Link>
           <nav aria-label="Main" className="hidden justify-center gap-9 lg:flex">

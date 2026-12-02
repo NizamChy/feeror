@@ -1,4 +1,4 @@
-/** All money in Ferror is integer poisha (৳1 = 100). */
+/** All money in Feeror is integer poisha (৳1 = 100). */
 export type Poisha = number;
 
 const bdt = new Intl.NumberFormat("en-BD", {

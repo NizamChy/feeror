@@ -1,15 +1,15 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { DEMO_PHOTO_CREDITS } from "@ferror/core/demo-photos";
+import { DEMO_PHOTO_CREDITS } from "@feeror/core/demo-photos";
 import { EDITORIAL_CREDITS } from "@/lib/editorial";
 
 export const metadata: Metadata = {
   title: "Photo credits",
-  description: "The photographers whose work appears on the Ferror demo store.",
+  description: "The photographers whose work appears on the Feeror demo store.",
 };
 
-const utm = "utm_source=ferror&utm_medium=referral";
+const utm = "utm_source=feeror&utm_medium=referral";
 
 export default function CreditsPage() {
   // One entry per photographer, with every photo of theirs we use.

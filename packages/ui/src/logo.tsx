@@ -20,8 +20,8 @@ function MarkPaths({ ink }: { ink: string }) {
   );
 }
 
-/** Ferror lockup: forged-F mark, FERROR wordmark (oxide O), CLOTHING subline. */
-export function Logo({ tone = "dark", className, title = "Ferror" }: LogoProps) {
+/** Feeror lockup: forged-F mark, FEEROR wordmark (oxide O), CLOTHING subline. */
+export function Logo({ tone = "dark", className, title = "Feeror" }: LogoProps) {
   const ink = tone === "dark" ? INK : WHITE;
   const sub = tone === "dark" ? "#6B6862" : "rgba(255,255,255,.6)";
   return (
@@ -35,7 +35,7 @@ export function Logo({ tone = "dark", className, title = "Ferror" }: LogoProps) 
         fill={ink}
         style={{ fontFamily: "var(--font-sans)", fontSize: 23, fontWeight: 800, letterSpacing: 1 }}
       >
-        FERR<tspan fill={OXIDE}>O</tspan>R
+        FEER<tspan fill={OXIDE}>O</tspan>R
       </text>
       <text
         x="53"
@@ -52,7 +52,7 @@ export function Logo({ tone = "dark", className, title = "Ferror" }: LogoProps) 
 }
 
 /** Square forged-F monogram (favicon / avatar / compact header). */
-export function LogoMark({ className, title = "Ferror", tone = "dark" }: LogoProps) {
+export function LogoMark({ className, title = "Feeror", tone = "dark" }: LogoProps) {
   return (
     <svg viewBox="0 0 48 48" role="img" aria-label={title} className={className}>
       <MarkPaths ink={tone === "dark" ? INK : WHITE} />

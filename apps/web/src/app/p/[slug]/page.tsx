@@ -61,7 +61,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
     description: product.description,
     image: product.images.map((i) => i.url),
     sku: product.variants[0]?.sku,
-    brand: { "@type": "Brand", name: "Ferror" },
+    brand: { "@type": "Brand", name: "Feeror" },
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "BDT",

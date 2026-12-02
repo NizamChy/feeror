@@ -3,8 +3,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /** Wishlist lives in this browser only (localStorage), keyed by product slug. */
-const KEY = "ferror:wishlist";
-const EVENT = "ferror:wishlist";
+const KEY = "feeror:wishlist";
+const EVENT = "feeror:wishlist";
 const EMPTY: string[] = [];
 
 let cache: { raw: string | null; list: string[] } = { raw: null, list: EMPTY };

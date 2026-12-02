@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
-import { and, db, desc, eq, ilike, or, schema, sql } from "@ferror/db";
-import { formatPrice } from "@ferror/ui/money";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "@feeror/core";
+import { and, db, desc, eq, ilike, or, schema, sql } from "@feeror/db";
+import { formatPrice } from "@feeror/ui/money";
 import { requireRole } from "@/lib/auth";
 import { Inbox } from "lucide-react";
 import { EmptyState, formatDate, PageHeader, SearchForm, StatusBadge, tableWrap, td, th, tr } from "@/components/ui";

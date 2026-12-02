@@ -3,8 +3,8 @@
 import { HandCoins } from "lucide-react";
 import Image from "next/image";
 import { useActionState, useState } from "react";
-import { BD_LOCATIONS, computeTotals, DIVISIONS } from "@ferror/core";
-import { formatPrice } from "@ferror/ui/money";
+import { BD_LOCATIONS, computeTotals, DIVISIONS } from "@feeror/core";
+import { formatPrice } from "@feeror/ui/money";
 import { checkoutAction, type ActionState } from "@/app/actions";
 
 type Item = {

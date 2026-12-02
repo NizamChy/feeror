@@ -6,7 +6,7 @@ import { cachedProducts } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Shop all",
-  description: "Shirts, tees, panjabi, trousers and outerwear from Ferror.",
+  description: "Shirts, tees, panjabi, trousers and outerwear from Feeror.",
 };
 
 export default async function ShopPage({ searchParams }: PageProps<"/shop">) {

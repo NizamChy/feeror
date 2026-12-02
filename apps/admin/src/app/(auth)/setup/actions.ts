@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { auth } from "@ferror/auth";
-import { db, eq, schema } from "@ferror/db";
+import { auth } from "@feeror/auth";
+import { db, eq, schema } from "@feeror/db";
 import { setupAllowed } from "./guard";
 
 const setupSchema = z.object({

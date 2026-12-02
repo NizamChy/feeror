@@ -13,10 +13,10 @@ const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Ferror: Forged for every day", template: "%s · Ferror" },
+  title: { default: "Feeror: Forged for every day", template: "%s · Feeror" },
   description:
-    "Ferror makes considered, long-lasting clothing for men and women. Shop online in Bangladesh with Cash on Delivery.",
-  openGraph: { siteName: "Ferror", type: "website", locale: "en_BD" },
+    "Feeror makes considered, long-lasting clothing for men and women. Shop online in Bangladesh with Cash on Delivery.",
+  openGraph: { siteName: "Feeror", type: "website", locale: "en_BD" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

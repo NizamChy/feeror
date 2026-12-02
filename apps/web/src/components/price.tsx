@@ -1,4 +1,4 @@
-import { formatPrice } from "@ferror/ui/money";
+import { formatPrice } from "@feeror/ui/money";
 
 export function Price({
   amount,

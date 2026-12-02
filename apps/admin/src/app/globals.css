@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@ferror/ui/theme.css";
+@import "@feeror/ui/theme.css";
 
 @theme {
   --animate-drawer-left: drawer-left 0.4s var(--ease-out-soft) both;

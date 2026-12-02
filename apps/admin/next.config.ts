@@ -7,7 +7,7 @@ config({ path: resolve(process.cwd(), "../../.env"), quiet: true });
 
 // The admin is fully dynamic and auth-gated, so Cache Components stays off here.
 const nextConfig: NextConfig = {
-  transpilePackages: ["@ferror/ui", "@ferror/core", "@ferror/db", "@ferror/auth"],
+  transpilePackages: ["@feeror/ui", "@feeror/core", "@feeror/db", "@feeror/auth"],
   // Admin thumbnails do not need optimisation; serve images as-is.
   images: {
     unoptimized: true,

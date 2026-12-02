@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ferror — Project Plan</title>
+<title>Feeror — Project Plan</title>
 <style>
   @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
   :root { --ink:#0E0E0E; --bone:#F4F1EA; --stone:#8A857C; --oxide:#A4442A; --iron:#2B2D2F; --line:#DDD8CE; }
@@ -53,7 +53,7 @@
   </div>
   <div>
     <div class="tag">Project Plan &amp; Technical Specification</div>
-    <h1>Ferror — Fashion E-Commerce Platform</h1>
+    <h1>Feeror — Fashion E-Commerce Platform</h1>
     <p class="sub">Customer storefront, admin panel, and commerce backend for a Bangladesh-first clothing brand.</p>
   </div>
   <table class="meta">
@@ -88,7 +88,7 @@
 
 <section>
   <h2><span class="n">01</span>Project overview &amp; goals</h2>
-  <p><b>Ferror</b> is a premium, minimal clothing brand. The name comes from Latin <i>ferrum</i>, meaning iron: clothing built to last and worn with strength. The platform has three parts: a fast, editorial-style <b>storefront</b>; a full <b>admin panel</b> that runs the business without touching code; and a <b>commerce backend</b> that handles catalog, inventory, orders, payments, and delivery.</p>
+  <p><b>Feeror</b> is a premium, minimal clothing brand. The name comes from Latin <i>ferrum</i>, meaning iron: clothing built to last and worn with strength. The platform has three parts: a fast, editorial-style <b>storefront</b>; a full <b>admin panel</b> that runs the business without touching code; and a <b>commerce backend</b> that handles catalog, inventory, orders, payments, and delivery.</p>
   <h3>Goals</h3>
   <ul>
     <li>A shopping experience on par with international fashion brands, mobile-first (most BD traffic is mobile).</li>
@@ -117,7 +117,7 @@
     <tr><td>Stack</td><td><b>Custom full-stack TypeScript</b>: Next.js storefront and admin, shared Drizzle/PostgreSQL data layer</td><td>Engines like Medusa need an always-on Node server plus Redis. On free tiers those servers sleep, so the first visitor waits 30–60 s, which costs sales. Next.js on Vercel runs serverless, is free, is fast at the edge, and gives full control over BD-specific flows. Earlier we leaned toward Medusa; the free-tier requirement changed that.</td></tr>
     <tr><td>Design direction</td><td>Editorial minimalism (in the spirit of COS / Zara) with a warm, local palette</td><td>Large photography, generous whitespace, refined type. The look is premium without being cold.</td></tr>
     <tr><td>Hosting</td><td>Free tier: Vercel, Neon, Cloudinary, Resend, Upstash</td><td>৳0 per month until traffic justifies paid plans.</td></tr>
-    <tr><td>Repository</td><td>Private GitHub repo <code>NizamChy/ferror</code>, Turborepo monorepo</td><td>One repo, shared code, one CI pipeline.</td></tr>
+    <tr><td>Repository</td><td>Private GitHub repo <code>NizamChy/feeror</code>, Turborepo monorepo</td><td>One repo, shared code, one CI pipeline.</td></tr>
   </table>
 </section>
 
@@ -188,7 +188,7 @@
                  │                                      │
         ┌────────▼─────────┐                  ┌─────────▼────────┐
         │  apps/web        │                  │  apps/admin      │
-        │  ferror.com      │                  │  admin.ferror.com│
+        │  feeror.com      │                  │  admin.feeror.com│
         │  Next.js (Vercel)│                  │  Next.js (Vercel)│
         └───┬──────────┬───┘                  └───┬──────────┬───┘
             │          │   packages/core (domain logic: cart,
@@ -203,7 +203,7 @@
    SSLCommerz · bKash · Steadfast · Pathao
 </pre>
 <pre>
-ferror/
+feeror/
 ├─ apps/
 │  ├─ web/            # customer storefront (Next.js)
 │  └─ admin/          # admin panel (Next.js)

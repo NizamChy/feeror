@@ -6,7 +6,7 @@ const display = Bodoni_Moda({ variable: "--font-display-face", subsets: ["latin"
 const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Ferror Admin", template: "%s · Ferror Admin" },
+  title: { default: "Feeror Admin", template: "%s · Feeror Admin" },
   robots: { index: false, follow: false },
 };
 

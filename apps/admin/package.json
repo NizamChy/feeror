@@ -1,5 +1,5 @@
 {
-  "name": "@ferror/admin",
+  "name": "@feeror/admin",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,10 +10,10 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@ferror/auth": "*",
-    "@ferror/core": "*",
-    "@ferror/db": "*",
-    "@ferror/ui": "*",
+    "@feeror/auth": "*",
+    "@feeror/core": "*",
+    "@feeror/db": "*",
+    "@feeror/ui": "*",
     "lucide-react": "^0.511.0",
     "next": "16.4.6",
     "react": "19.3.0",

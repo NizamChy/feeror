@@ -1,6 +1,6 @@
 /**
  * Editorial photography (Unsplash licence: free for commercial use, no attribution required).
- * Replace with Ferror's own shoots before launch; keep the shape so pages don't change.
+ * Replace with Feeror's own shoots before launch; keep the shape so pages don't change.
  */
 const u = (id: string, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;

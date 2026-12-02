@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import type { ProductCard as Card } from "@ferror/core/catalog";
+import type { ProductCard as Card } from "@feeror/core/catalog";
 import { ProductCard } from "../product-card";
 
 export type ProductTab = { key: string; label: string; href: string; products: Card[] };

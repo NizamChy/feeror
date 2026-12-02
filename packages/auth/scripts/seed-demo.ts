@@ -1,5 +1,5 @@
 /**
- * Creates (or resets) the demo accounts listed in @ferror/core/demo.
+ * Creates (or resets) the demo accounts listed in @feeror/core/demo.
  * Usage: npm run seed:demo
  */
 import { dirname, resolve } from "node:path";
@@ -11,8 +11,8 @@ config({ path: resolve(root, ".env"), quiet: true });
 process.env.BETTER_AUTH_URL ??= "http://localhost:3001";
 
 const { auth } = await import("../src/index.ts");
-const { db, eq, schema } = await import("@ferror/db");
-const { DEMO_ACCOUNTS, DEMO_PASSWORD } = await import("@ferror/core/demo");
+const { db, eq, schema } = await import("@feeror/db");
+const { DEMO_ACCOUNTS, DEMO_PASSWORD } = await import("@feeror/core/demo");
 
 for (const a of DEMO_ACCOUNTS) {
   let user = await db.query.users.findFirst({ where: eq(schema.users.email, a.email) });

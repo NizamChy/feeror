@@ -1,7 +1,7 @@
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ProductCard as Card } from "@ferror/core/catalog";
+import type { ProductCard as Card } from "@feeror/core/catalog";
 import { Price } from "./price";
 import { WishlistButton } from "./wishlist-button";
 

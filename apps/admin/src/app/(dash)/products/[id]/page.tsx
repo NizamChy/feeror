@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { displayImage } from "@ferror/core/demo-photos";
+import { displayImage } from "@feeror/core/demo-photos";
 import { notFound } from "next/navigation";
-import { asc, db, eq, schema } from "@ferror/db";
+import { asc, db, eq, schema } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { storefrontUrl } from "@/lib/storefront";
