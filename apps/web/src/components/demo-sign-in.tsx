@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { signIn } from "@ferror/auth/client";
-import { DEMO_CUSTOMER, DEMO_PASSWORD } from "@ferror/core/demo";
+import { signIn } from "@feeror/auth/client";
+import { DEMO_CUSTOMER, DEMO_PASSWORD } from "@feeror/core/demo";
 
 export function DemoSignIn() {
   const router = useRouter();

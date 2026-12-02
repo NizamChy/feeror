@@ -1,7 +1,7 @@
 import { HandCoins, RefreshCcw, Ruler, Truck } from "lucide-react";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { Logo } from "@ferror/ui/logo";
+import { Logo } from "@feeror/ui/logo";
 
 const promises = [
   { icon: HandCoins, title: "Cash on Delivery", body: "Pay at your door, in all 64 districts" },
@@ -97,7 +97,7 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mx-auto max-w-7xl border-t border-surface/10 px-4 py-5 text-center text-sm text-surface/50 sm:px-8">
-          © <CurrentYear /> Ferror. All rights reserved. Photography from Unsplash,{" "}
+          © <CurrentYear /> Feeror. All rights reserved. Photography from Unsplash,{" "}
           <Link href="/credits" className="underline underline-offset-4 hover:text-surface">
             see credits
           </Link>
@@ -107,7 +107,7 @@ export function SiteFooter() {
           aria-hidden
           className="-mb-[0.22em] text-center font-display text-[27vw] leading-[0.8] font-semibold tracking-tight text-surface/95 select-none"
         >
-          Ferror
+          Feeror
         </p>
       </div>
     </footer>

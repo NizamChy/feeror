@@ -1,4 +1,4 @@
-// Pure helpers only. Import DB-backed modules from "@ferror/core/catalog", "@ferror/core/checkout", etc.
+// Pure helpers only. Import DB-backed modules from "@feeror/core/catalog", "@feeror/core/checkout", etc.
 export * from "./bd-locations.ts";
 export * from "./cart.ts";
 export * from "./phone.ts";

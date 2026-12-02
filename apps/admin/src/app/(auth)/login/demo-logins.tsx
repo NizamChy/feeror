@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, CircleAlert, LoaderCircle, ShieldCheck, User, UserCog, type LucideIcon } from "lucide-react";
-import { signIn } from "@ferror/auth/client";
-import { DEMO_PASSWORD, DEMO_STAFF } from "@ferror/core/demo";
+import { signIn } from "@feeror/auth/client";
+import { DEMO_PASSWORD, DEMO_STAFF } from "@feeror/core/demo";
 
 const ROLE: Record<string, { icon: LucideIcon; blurb: string }> = {
   admin: { icon: ShieldCheck, blurb: "Full access, including staff and settings" },

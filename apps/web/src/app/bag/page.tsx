@@ -3,8 +3,8 @@ import Image from "next/image";
 import { ShoppingBag, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { computeTotals, SHIPPING } from "@ferror/core";
-import { formatPrice } from "@ferror/ui/money";
+import { computeTotals, SHIPPING } from "@feeror/core";
+import { formatPrice } from "@feeror/ui/money";
 import { updateCartQtyAction } from "@/app/actions";
 import { readCartItems } from "@/lib/cart";
 

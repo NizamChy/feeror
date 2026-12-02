@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { db, desc, eq, ilike, or, schema, sql, and } from "@ferror/db";
-import { formatPrice } from "@ferror/ui/money";
+import { db, desc, eq, ilike, or, schema, sql, and } from "@feeror/db";
+import { formatPrice } from "@feeror/ui/money";
 import { requireRole } from "@/lib/auth";
 import Link from "next/link";
 import { Users } from "lucide-react";

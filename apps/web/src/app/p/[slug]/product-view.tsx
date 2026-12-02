@@ -4,7 +4,7 @@ import { Check, HandCoins, RefreshCcw, Ruler, Truck, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { formatPrice } from "@ferror/ui/money";
+import { formatPrice } from "@feeror/ui/money";
 import { addToCartAction, type ActionState } from "@/app/actions";
 import { swatchColour } from "@/components/product-card";
 import { WishlistButton } from "@/components/wishlist-button";

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { displayImage } from "@ferror/core/demo-photos";
+import { displayImage } from "@feeror/core/demo-photos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ORDER_TRANSITIONS } from "@ferror/core";
-import { asc, db, eq, schema } from "@ferror/db";
-import { formatPrice } from "@ferror/ui/money";
+import { ORDER_TRANSITIONS } from "@feeror/core";
+import { asc, db, eq, schema } from "@feeror/db";
+import { formatPrice } from "@feeror/ui/money";
 import { requireRole } from "@/lib/auth";
 import { CreditCard, MapPin, MessageSquareText, Phone, Printer, User } from "lucide-react";
 import { btnSecondary, btnSm, card, CardHeader, formatDate, PageHeader, StatusBadge } from "@/components/ui";

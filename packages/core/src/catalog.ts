@@ -1,5 +1,5 @@
 import { displayImage } from "./demo-photos.ts";
-import { and, asc, desc, eq, ilike, inArray, or, sql, db, schema } from "@ferror/db";
+import { and, asc, desc, eq, ilike, inArray, or, sql, db, schema } from "@feeror/db";
 
 const { products, productVariants, categories } = schema;
 

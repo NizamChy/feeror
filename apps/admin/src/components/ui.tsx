@@ -1,7 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { ArrowLeft, Search, type LucideIcon } from "lucide-react";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@ferror/core";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "@feeror/core";
 
 /* Class tokens. Kept as strings so pages can compose them freely. */
 export const inputCls = "field";

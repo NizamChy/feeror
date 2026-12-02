@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CircleAlert, LoaderCircle } from "lucide-react";
-import { signIn } from "@ferror/auth/client";
+import { signIn } from "@feeror/auth/client";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();

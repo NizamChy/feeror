@@ -5,7 +5,7 @@
 
 ## Context
 
-Ferror needs a storefront, an admin panel, and commerce logic for Bangladesh (COD, bKash, SSLCommerz, local couriers). It has to launch on free-tier hosting.
+Feeror needs a storefront, an admin panel, and commerce logic for Bangladesh (COD, bKash, SSLCommerz, local couriers). It has to launch on free-tier hosting.
 
 Medusa v2 was considered first. It is a strong headless commerce engine and ships with an admin. However, it runs as an always-on Node server and expects Redis. On free tiers (Render, Koyeb, Railway trial), such servers sleep when idle. The first visitor after a sleep then waits 30–60 seconds, which is unacceptable for a store.
 

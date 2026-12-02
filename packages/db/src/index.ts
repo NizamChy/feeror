@@ -13,14 +13,14 @@ function createDb() {
 }
 
 type Db = ReturnType<typeof createDb>;
-const globalForDb = globalThis as unknown as { __ferrorDb?: Db };
+const globalForDb = globalThis as unknown as { __feerorDb?: Db };
 
 /** Lazily created so builds without DATABASE_URL don't crash at import time. */
 export const db: Db = new Proxy({} as Db, {
   get(_t, prop) {
-    globalForDb.__ferrorDb ??= createDb();
-    const value = Reflect.get(globalForDb.__ferrorDb, prop);
-    return typeof value === "function" ? value.bind(globalForDb.__ferrorDb) : value;
+    globalForDb.__feerorDb ??= createDb();
+    const value = Reflect.get(globalForDb.__feerorDb, prop);
+    return typeof value === "function" ? value.bind(globalForDb.__feerorDb) : value;
   },
 });
 

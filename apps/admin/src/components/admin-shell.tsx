@@ -22,7 +22,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { Logo } from "@ferror/ui/logo";
+import { Logo } from "@feeror/ui/logo";
 import { NavLink } from "./nav-link";
 import { NavProgress } from "./nav-progress";
 import { SignOutButton } from "./sign-out-button";
@@ -159,7 +159,7 @@ export function AdminShell({
       </Suspense>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex print:hidden">
-        <Link href="/" className="flex h-16 shrink-0 items-center px-6" aria-label="Ferror admin home">
+        <Link href="/" className="flex h-16 shrink-0 items-center px-6" aria-label="Feeror admin home">
           <Logo className="h-8 w-auto" />
         </Link>
         <SidebarBody user={user} />

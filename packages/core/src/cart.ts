@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Cart lives in a cookie as a compact list; prices are always re-read from the DB. */
-export const CART_COOKIE = "ferror_cart";
+export const CART_COOKIE = "feeror_cart";
 export const MAX_QTY_PER_LINE = 10;
 export const MAX_LINES = 30;
 

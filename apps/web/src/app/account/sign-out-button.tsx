@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { signOut } from "@ferror/auth/client";
+import { signOut } from "@feeror/auth/client";
 
 export function SignOutButton() {
   const router = useRouter();

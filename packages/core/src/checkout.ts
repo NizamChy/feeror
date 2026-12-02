@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, eq, gte, inArray, sql, db, schema, type Tx } from "@ferror/db";
+import { and, eq, gte, inArray, sql, db, schema, type Tx } from "@feeror/db";
 import { isValidLocation } from "./bd-locations.ts";
 import type { CartLine } from "./cart.ts";
 import { normalizeBdPhone } from "./phone.ts";

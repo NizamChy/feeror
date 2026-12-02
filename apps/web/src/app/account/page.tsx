@@ -3,8 +3,8 @@ import { Package } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { db, desc, eq, schema } from "@ferror/db";
-import { formatPrice } from "@ferror/ui/money";
+import { db, desc, eq, schema } from "@feeror/db";
+import { formatPrice } from "@feeror/ui/money";
 import { getUser } from "@/lib/session";
 import { SignOutButton } from "./sign-out-button";
 

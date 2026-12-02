@@ -2,7 +2,7 @@
 
 import { Heart } from "lucide-react";
 import Link from "next/link";
-import type { ProductCard as Card } from "@ferror/core/catalog";
+import type { ProductCard as Card } from "@feeror/core/catalog";
 import { ProductCard } from "@/components/product-card";
 import { useWishlist } from "@/lib/wishlist";
 

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 48" role="img" aria-label="Ferror">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 48" role="img" aria-label="Feeror">
   <path d="M15 7 H43 L37.5 15 H13.6 Z" fill="#A4442A"/>
   <path d="M15 7 H23 L18 36 L9 42 Z" fill="#FFFFFF"/>
   <path d="M20 21.5 H35 L30.5 28 H19 Z" fill="#FFFFFF"/>
-  <text x="52" y="29" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="23" font-weight="800">FERR<tspan fill="#A4442A">O</tspan>R</text>
+  <text x="52" y="29" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="23" font-weight="800">FEER<tspan fill="#A4442A">O</tspan>R</text>
   <text x="53" y="42" textLength="116" lengthAdjust="spacing" fill="#FFFFFF99" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="7.5" font-weight="600">CLOTHING</text>
 </svg>

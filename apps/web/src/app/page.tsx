@@ -236,7 +236,7 @@ export default async function Home() {
               loved for years
             </h2>
             <p className="mx-auto mt-5 max-w-xs text-[15px] text-stone">
-              What people say after living in Ferror for a season.
+              What people say after living in Feeror for a season.
             </p>
             <Link
               href="/shop"

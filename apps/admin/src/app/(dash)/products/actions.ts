@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { slugify, variantMatrix } from "@ferror/core";
-import { and, db, eq, inArray, ne, schema, type Tx } from "@ferror/db";
+import { slugify, variantMatrix } from "@feeror/core";
+import { and, db, eq, inArray, ne, schema, type Tx } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
 import { refreshStorefront } from "@/lib/storefront";
 

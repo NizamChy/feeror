@@ -1,23 +1,23 @@
-# Ferror
+# Feeror
 
 *Forged for every day.* A fashion e-commerce platform for Bangladesh: customer storefront, admin panel, and a shared commerce core.
 
-**Live:** [Storefront](https://ferror-store.vercel.app) · [Admin panel](https://ferror-admin.vercel.app)
+**Live:** [Storefront](https://feeror-store.vercel.app) · [Admin panel](https://feeror-admin.vercel.app)
 
 ### Demo accounts
 
-One-click buttons on both sign-in pages. Password for all: `ferror-demo-2026`
+One-click buttons on both sign-in pages. Password for all: `feeror-demo-2026`
 
 | Role | Email | Where |
 |---|---|---|
-| Owner (admin) | owner@ferror.demo | Admin panel |
-| Manager | manager@ferror.demo | Admin panel |
-| Staff | staff@ferror.demo | Admin panel |
-| Customer | customer@ferror.demo | Storefront |
+| Owner (admin) | owner@feeror.demo | Admin panel |
+| Manager | manager@feeror.demo | Admin panel |
+| Staff | staff@feeror.demo | Admin panel |
+| Customer | customer@feeror.demo | Storefront |
 
 Recreate them with `npm run seed:demo`. Remove them before a real launch: anyone can sign in with these.
 
-Full plan: [`docs/Ferror-Project-Plan.pdf`](docs/Ferror-Project-Plan.pdf)
+Full plan: [`docs/Feeror-Project-Plan.pdf`](docs/Feeror-Project-Plan.pdf)
 
 ## Structure
 
@@ -60,14 +60,14 @@ Two Vercel projects on the free tier, both built from `main`, sharing one Neon d
 
 | Project | Root | URL | Env vars |
 |---|---|---|---|
-| `ferror-store` | `apps/web` | https://ferror-store.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
-| `ferror-admin` | `apps/admin` | https://ferror-admin.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL` |
+| `feeror-store` | `apps/web` | https://feeror-store.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
+| `feeror-admin` | `apps/admin` | https://feeror-admin.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL` |
 
 `REVALIDATE_SECRET` must match in both: the admin calls the storefront's `/api/revalidate` after catalog changes.
 
 ## Conventions
 
-- Money is stored as integer **poisha** (৳1 = 100). Use `formatPrice()` from `@ferror/ui/money` to display it.
+- Money is stored as integer **poisha** (৳1 = 100). Use `formatPrice()` from `@feeror/ui/money` to display it.
 - Business rules (pricing, stock, orders) live in shared packages, never inside a single app.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 

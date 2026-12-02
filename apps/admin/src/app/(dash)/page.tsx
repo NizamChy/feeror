@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Banknote, Clock, Inbox, ShoppingBag, TriangleAlert, TrendingUp } from "lucide-react";
-import { dashboardStats, topProducts } from "@ferror/core/admin";
-import { db, desc, schema } from "@ferror/db";
-import { formatPrice } from "@ferror/ui/money";
+import { dashboardStats, topProducts } from "@feeror/core/admin";
+import { db, desc, schema } from "@feeror/db";
+import { formatPrice } from "@feeror/ui/money";
 import { requireRole } from "@/lib/auth";
 import {
   card,

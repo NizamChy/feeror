@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { db, eq, schema, sql } from "@ferror/db";
+import { db, eq, schema, sql } from "@feeror/db";
 import { DemoLogins } from "./demo-logins";
 import { LoginForm } from "./login-form";
 

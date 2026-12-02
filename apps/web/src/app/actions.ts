@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { addToCart, setLineQty } from "@ferror/core";
-import { CheckoutError, checkoutSchema, placeOrder } from "@ferror/core/checkout";
-import { getCartVariants } from "@ferror/core/catalog";
+import { addToCart, setLineQty } from "@feeror/core";
+import { CheckoutError, checkoutSchema, placeOrder } from "@feeror/core/checkout";
+import { getCartVariants } from "@feeror/core/catalog";
 import { readCart, rememberOrder, writeCart } from "@/lib/cart";
 import { getUser } from "@/lib/session";
 

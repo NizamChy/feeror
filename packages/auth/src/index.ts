@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 export { toNextJsHandler } from "better-auth/next-js";
 export { getSessionCookie } from "better-auth/cookies";
-import { db, schema } from "@ferror/db";
+import { db, schema } from "@feeror/db";
 
 export type Role = "customer" | "staff" | "manager" | "admin";
 export const STAFF_ROLES: readonly Role[] = ["staff", "manager", "admin"];
@@ -13,7 +13,7 @@ export const STAFF_ROLES: readonly Role[] = ["staff", "manager", "admin"];
  * and sets its own BETTER_AUTH_URL; cookies are scoped per app domain.
  */
 export const auth = betterAuth({
-  appName: "Ferror",
+  appName: "Feeror",
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   database: drizzleAdapter(db, {
@@ -34,7 +34,7 @@ export const auth = betterAuth({
     },
   },
   session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
-  advanced: { cookiePrefix: "ferror" },
+  advanced: { cookiePrefix: "feeror" },
   rateLimit: { enabled: true, window: 60, max: 30 },
   plugins: [nextCookies()],
 });

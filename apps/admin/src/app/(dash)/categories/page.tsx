@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { slugify } from "@ferror/core";
-import { asc, db, eq, schema, sql } from "@ferror/db";
+import { slugify } from "@feeror/core";
+import { asc, db, eq, schema, sql } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { refreshStorefront } from "@/lib/storefront";

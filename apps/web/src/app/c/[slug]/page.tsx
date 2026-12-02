@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
   return category
     ? {
         title: category.name,
-        description: category.description ?? `Shop ${category.name} at Ferror.`,
+        description: category.description ?? `Shop ${category.name} at Feeror.`,
       }
     : {};
 }

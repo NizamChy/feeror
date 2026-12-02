@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { db, eq, schema } from "@ferror/db";
+import { db, eq, schema } from "@feeror/db";
 import { setupAllowed } from "./guard";
 import { SetupForm } from "./setup-form";
 

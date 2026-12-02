@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { db, eq, schema } from "@ferror/db";
-import { Logo } from "@ferror/ui/logo";
-import { formatPrice } from "@ferror/ui/money";
+import { db, eq, schema } from "@feeror/db";
+import { Logo } from "@feeror/ui/logo";
+import { formatPrice } from "@feeror/ui/money";
 import { requireRole } from "@/lib/auth";
 import { formatDate } from "@/components/ui";
 import { PrintButton } from "./print-button";
@@ -93,7 +93,7 @@ export default async function InvoicePage({ params }: PageProps<"/orders/[id]/in
           </div>
         </dl>
 
-        <p className="mt-14 text-center font-display text-lg italic">Thank you for shopping with Ferror.</p>
+        <p className="mt-14 text-center font-display text-lg italic">Thank you for shopping with Feeror.</p>
         <PrintButton />
       </div>
     </div>

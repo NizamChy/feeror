@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { displayImage } from "@ferror/core/demo-photos";
+import { displayImage } from "@feeror/core/demo-photos";
 import Link from "next/link";
-import { and, db, desc, eq, ilike, schema, sql } from "@ferror/db";
-import { formatPrice } from "@ferror/ui/money";
+import { and, db, desc, eq, ilike, schema, sql } from "@feeror/db";
+import { formatPrice } from "@feeror/ui/money";
 import { requireRole } from "@/lib/auth";
 import { ImageOff, Plus, Shirt } from "lucide-react";
 import {
