@@ -2,7 +2,7 @@
 
 import { HandCoins } from "lucide-react";
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { BD_LOCATIONS, computeTotals, DIVISIONS } from "@feeror/core";
 import { formatPrice } from "@feeror/ui/money";
 import { checkoutAction, type ActionState } from "@/app/actions";
@@ -35,7 +35,16 @@ export function CheckoutForm({
   const err = (k: string) => state.fieldErrors?.[k];
 
   return (
-    <form action={action} className="grid gap-12 lg:grid-cols-[1fr_380px]">
+    <form
+      // Submitting via onSubmit (not `action`) stops React from clearing what the
+      // shopper typed when the server returns a validation or stock error.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="grid gap-12 lg:grid-cols-[1fr_380px]"
+    >
       <div className="min-w-0 space-y-6">
         <fieldset className="[&>legend+*]:clear-both min-w-0 space-y-4 rounded-[24px] bg-surface p-6 md:p-8">
           <legend className="float-left mb-5 w-full font-display text-2xl">Contact</legend>
@@ -170,7 +179,7 @@ export function CheckoutForm({
                   {i.quantity}
                 </span>
               </div>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <p className="font-medium">{i.title}</p>
                 <p className="text-stone">{i.label}</p>
               </div>

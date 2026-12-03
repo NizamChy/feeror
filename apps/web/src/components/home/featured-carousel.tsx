@@ -20,6 +20,7 @@ export function FeaturedCarousel({ slides }: { slides: FeaturedSlide[] }) {
   const [active, setActive] = useState(Math.floor(n / 2));
   const [paused, setPaused] = useState(false);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
 
   const go = useCallback((i: number) => setActive(((i % n) + n) % n), [n]);
 
@@ -56,13 +57,30 @@ export function FeaturedCarousel({ slides }: { slides: FeaturedSlide[] }) {
         }}
         onPointerDown={(e) => {
           drag.current = { x: e.clientX, moved: false };
+          dragged.current = false;
         }}
         onPointerUp={(e) => {
           const start = drag.current;
           drag.current = null;
           if (!start) return;
           const dx = e.clientX - start.x;
-          if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+          if (Math.abs(dx) > 40) {
+            // Swallow the click that follows a swipe, or it would land on the old
+            // centre slide (now off-centre) and jump straight back.
+            start.moved = true;
+            dragged.current = true;
+            go(active + (dx < 0 ? 1 : -1));
+          }
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+        onClickCapture={(e) => {
+          if (dragged.current) {
+            dragged.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }
         }}
       >
         {slides.map((s, i) => {

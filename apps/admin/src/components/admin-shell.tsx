@@ -4,6 +4,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowUpRight,
   Boxes,
@@ -124,31 +125,64 @@ export function AdminShell({
   const pathname = usePathname();
   // "closing" keeps the drawer mounted long enough to play its exit animation.
   const [drawer, setDrawer] = useState<"closed" | "open" | "closing">("closed");
-  const closeTimer = useRef<number | undefined>(undefined);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const open = drawer === "open";
-  const close = useCallback(() => {
-    setDrawer((d) => (d === "open" ? "closing" : d));
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setDrawer("closed"), 220);
-  }, []);
-  const openDrawer = () => {
-    window.clearTimeout(closeTimer.current);
-    setDrawer("open");
-  };
+  const close = useCallback(() => setDrawer((d) => (d === "open" ? "closing" : d)), []);
+  const openDrawer = () => setDrawer("open");
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  // Unmount once the exit animation has played (re-opening cancels it).
+  useEffect(() => {
+    if (drawer !== "closing") return;
+    const t = window.setTimeout(() => setDrawer("closed"), 220);
+    return () => window.clearTimeout(t);
+  }, [drawer]);
+
+  // Close when the route changes (link, back/forward) …
+  const [shownFor, setShownFor] = useState(pathname);
+  if (shownFor !== pathname) {
+    setShownFor(pathname);
+    if (drawer === "open") setDrawer("closing");
+  }
 
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    const prev = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
+    const gap = window.innerWidth - root.clientWidth;
+    root.style.overflow = "hidden";
+    if (gap > 0) root.style.paddingRight = `${gap}px`;
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") return close();
+      // Keep Tab inside the drawer while it is open.
+      if (e.key !== "Tab" || !panel.current) return;
+      const items = panel.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])',
+      );
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+    // … and when the window grows to desktop width, where the drawer is hidden.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onDesktop = () => desktop.matches && close();
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", onDesktop);
+    const button = menuButton.current;
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      desktop.removeEventListener("change", onDesktop);
+      root.style.overflow = prev.overflow;
+      root.style.paddingRight = prev.paddingRight;
+      button?.focus({ preventScroll: true });
     };
   }, [open, close]);
 
@@ -159,47 +193,59 @@ export function AdminShell({
       </Suspense>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex print:hidden">
-        <Link href="/" className="flex h-16 shrink-0 items-center px-6" aria-label="Feeror admin home">
+        <Link
+          href="/"
+          className="flex h-16 shrink-0 items-center px-6"
+          aria-label="Feeror admin home"
+        >
           <Logo className="h-8 w-auto" />
         </Link>
         <SidebarBody user={user} />
       </aside>
 
-      {/* Mobile drawer */}
-      {drawer !== "closed" && (
-        <div className="fixed inset-0 z-50 lg:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button
-            type="button"
-            aria-label="Close menu"
-            tabIndex={-1}
-            onClick={close}
-            className={`absolute inset-0 bg-ink/30 ${open ? "animate-fade-in" : "animate-fade-out"}`}
-          />
-          <aside
-            className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl ${
-              open ? "animate-drawer-left" : "animate-drawer-left-out"
-            }`}
+      {/* Mobile drawer. Portaled to <body> so no ancestor (transforms, filters, the page
+          transition) can trap its fixed positioning or stacking. */}
+      {drawer !== "closed" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] text-ink lg:hidden print:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
           >
-            <div className="flex h-16 shrink-0 items-center justify-between px-5">
-              <Logo className="h-8 w-auto" />
-              <button
-                type="button"
-                autoFocus
-                onClick={close}
-                aria-label="Close menu"
-                className="grid h-9 w-9 place-items-center rounded-full text-iron transition-[background-color,transform] hover:bg-canvas active:scale-90"
-              >
-                <X size={18} strokeWidth={1.75} aria-hidden />
-              </button>
-            </div>
-            <SidebarBody user={user} onNavigate={close} />
-          </aside>
-        </div>
-      )}
+            <div
+              aria-hidden
+              onClick={close}
+              className={`absolute inset-0 h-full w-full bg-ink/40 backdrop-blur-[2px] ${open ? "animate-fade-in" : "animate-fade-out"}`}
+            />
+            <aside
+              ref={panel}
+              className={`absolute inset-y-0 left-0 flex h-full w-72 max-w-[85vw] flex-col overscroll-contain bg-surface shadow-xl ${
+                open ? "animate-drawer-left" : "animate-drawer-left-out"
+              }`}
+            >
+              <div className="flex h-16 shrink-0 items-center justify-between px-5">
+                <Logo className="h-8 w-auto" />
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={close}
+                  aria-label="Close menu"
+                  className="grid h-9 w-9 place-items-center rounded-full text-iron transition-[background-color,transform] hover:bg-canvas active:scale-90"
+                >
+                  <X size={18} strokeWidth={1.75} aria-hidden />
+                </button>
+              </div>
+              <SidebarBody user={user} onNavigate={close} />
+            </aside>
+          </div>,
+          document.body,
+        )}
 
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6 lg:px-8 print:hidden">
           <button
+            ref={menuButton}
             type="button"
             onClick={openDrawer}
             aria-label="Open menu"

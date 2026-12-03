@@ -6,7 +6,8 @@
   "exports": {
     "./theme.css": "./src/theme.css",
     "./logo": "./src/logo.tsx",
-    "./money": "./src/money.ts"
+    "./money": "./src/money.ts",
+    "./image-loader": "./src/image-loader.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

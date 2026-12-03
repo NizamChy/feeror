@@ -16,6 +16,9 @@ const SORTS: { value: ProductSort; label: string }[] = [
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
+const PAGE_SIZE = 24;
+const MAX_PAGES = 20;
+
 /** Filters + grid. Reads searchParams, so render it inside <Suspense>. */
 export async function ProductGrid({
   basePath,
@@ -32,11 +35,15 @@ export async function ProductGrid({
   const size = one(sp.size);
   const colour = one(sp.colour);
   const q = one(sp.q)?.slice(0, 60);
+  const page = Math.min(MAX_PAGES, Math.max(1, Math.trunc(Number(one(sp.page))) || 1));
 
-  const [products, values] = await Promise.all([
-    cachedProducts({ categorySlug, gender, size, colour, q, sort }),
+  // Fetch one extra row to know whether a "Show more" link is needed.
+  const [rows, values] = await Promise.all([
+    cachedProducts({ categorySlug, gender, size, colour, q, sort, limit: page * PAGE_SIZE + 1 }),
     cachedFilterValues({ categorySlug, gender }),
   ]);
+  const hasMore = rows.length > page * PAGE_SIZE;
+  const products = hasMore ? rows.slice(0, page * PAGE_SIZE) : rows;
 
   const href = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -58,8 +65,12 @@ export async function ProductGrid({
 
   const filters = (
     <div className="space-y-8 text-sm">
-      <form action={basePath} className="relative">
+      <form action={basePath} role="search" className="relative">
+        {/* Keep the other filters when searching. */}
         {gender && <input type="hidden" name="gender" value={gender} />}
+        {size && <input type="hidden" name="size" value={size} />}
+        {colour && <input type="hidden" name="colour" value={colour} />}
+        {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
         <Search
           size={16}
           strokeWidth={1.75}
@@ -71,6 +82,8 @@ export async function ProductGrid({
           placeholder="Search products"
           className="field pl-10"
           aria-label="Search products"
+          type="search"
+          enterKeyHint="search"
         />
       </form>
       {!categorySlug && (
@@ -136,13 +149,16 @@ export async function ProductGrid({
         {filters}
       </aside>
 
-      <div>
+      <div className="min-w-0">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-stone">
-            <span className="font-semibold text-ink">{products.length}</span>{" "}
+            <span className="font-semibold text-ink">
+              {products.length}
+              {hasMore && "+"}
+            </span>{" "}
             {products.length === 1 ? "product" : "products"}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <details className="group relative lg:hidden">
               <summary className="chip cursor-pointer list-none py-2.5">
                 <SlidersHorizontal size={15} strokeWidth={1.75} /> Filters
@@ -152,7 +168,7 @@ export async function ProductGrid({
                   </span>
                 )}
               </summary>
-              <div className="absolute left-0 z-30 mt-2 w-[min(88vw,360px)] rounded-2xl border border-line bg-surface p-5 shadow-xl">
+              <div className="absolute right-0 z-30 mt-2 max-h-[70vh] w-[min(calc(100vw-2rem),360px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-5 shadow-xl sm:left-0 sm:right-auto">
                 {filters}
               </div>
             </details>
@@ -199,6 +215,13 @@ export async function ProductGrid({
             {products.map((p, i) => (
               <ProductCard key={p.id} product={p} priority={i < 3} />
             ))}
+          </div>
+        )}
+        {hasMore && (
+          <div className="mt-12 text-center">
+            <Link href={href({ page: String(page + 1) })} scroll={false} className="btn btn-light">
+              Show more
+            </Link>
           </div>
         )}
       </div>

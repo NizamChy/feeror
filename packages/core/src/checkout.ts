@@ -74,12 +74,14 @@ export async function placeOrder(params: {
       with: {
         product: {
           columns: { title: true, status: true },
-          with: { images: { orderBy: (i, { asc }) => [asc(i.position)], limit: 1 } },
+          with: { images: { orderBy: (i, { asc }) => [asc(i.position)] } },
         },
       },
     });
 
-    const priced = lines.map((line) => {
+    // Lock rows in a fixed order (by variant id) so two concurrent checkouts can't deadlock.
+    const sorted = [...lines].sort((a, b) => a.v.localeCompare(b.v));
+    const priced = sorted.map((line) => {
       const v = variants.find((x) => x.id === line.v);
       if (!v || !v.isActive || v.product.status !== "active") {
         throw new CheckoutError("An item in your bag is no longer available", "UNAVAILABLE");
@@ -95,8 +97,15 @@ export async function placeOrder(params: {
         .where(and(eq(productVariants.id, v.id), gte(productVariants.stock, line.q)))
         .returning({ id: productVariants.id });
       if (updated.length === 0) {
+        const [now] = await tx
+          .select({ stock: productVariants.stock })
+          .from(productVariants)
+          .where(eq(productVariants.id, v.id));
+        const left = now?.stock ?? 0;
         throw new CheckoutError(
-          `Only ${v.stock} left of ${v.product.title} (${variantLabel(v.options)})`,
+          left > 0
+            ? `Only ${left} left of ${v.product.title} (${variantLabel(v.options)}). Please update your bag.`
+            : `${v.product.title} (${variantLabel(v.options)}) just sold out. Please remove it from your bag.`,
           "OUT_OF_STOCK",
         );
       }
@@ -143,7 +152,10 @@ export async function placeOrder(params: {
         productTitle: v.product.title,
         variantLabel: variantLabel(v.options),
         sku: v.sku,
-        imageUrl: v.product.images[0]?.url ?? null,
+        imageUrl:
+          v.product.images.find((i) => i.colour && i.colour === v.options.Colour)?.url ??
+          v.product.images[0]?.url ??
+          null,
         unitPrice: v.price,
         quantity: line.q,
         lineTotal: v.price * line.q,

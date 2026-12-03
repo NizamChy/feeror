@@ -29,6 +29,14 @@ export type CartItem = {
   image: string | null;
 };
 
+/** Cart lines whose variant is still on sale (inactive or deleted variants are left out). */
+export async function readAvailableCart(): Promise<CartLine[]> {
+  const lines = await readCart();
+  if (lines.length === 0) return lines;
+  const ids = new Set((await getCartVariants(lines.map((l) => l.v))).map((v) => v.id));
+  return lines.filter((l) => ids.has(l.v));
+}
+
 /** Cart lines joined with live product data. Lines for unavailable variants are dropped. */
 export async function readCartItems(): Promise<CartItem[]> {
   const lines = await readCart();
@@ -47,7 +55,7 @@ export async function readCartItems(): Promise<CartItem[]> {
         unitPrice: v.price,
         stock: v.stock,
         image:
-          v.product.images.find((i) => i.colour === v.options.Colour)?.url ??
+          v.product.images.find((i) => i.colour && i.colour === v.options.Colour)?.url ??
           v.product.images[0]?.url ??
           null,
       },

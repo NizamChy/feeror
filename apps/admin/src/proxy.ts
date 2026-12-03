@@ -5,7 +5,9 @@ import { getSessionCookie } from "@feeror/auth";
 export function proxy(request: NextRequest) {
   if (!getSessionCookie(request, { cookiePrefix: "feeror" })) {
     const url = new URL("/login", request.url);
-    if (request.nextUrl.pathname !== "/") url.searchParams.set("next", request.nextUrl.pathname);
+    if (request.nextUrl.pathname !== "/") {
+      url.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
+    }
     return NextResponse.redirect(url);
   }
   return NextResponse.next();

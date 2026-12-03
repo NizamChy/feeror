@@ -52,12 +52,13 @@ export function NavProgress() {
           clear();
           document.documentElement.removeAttribute("data-nav-pending");
           setProgress(null);
-        }, 15000),
+        }, 8000),
       );
     };
 
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
       const a = (e.target as Element | null)?.closest?.("a");
       if (!a || !a.href || a.target === "_blank" || a.hasAttribute("download")) return;
       start(new URL(a.href));
@@ -75,9 +76,20 @@ export function NavProgress() {
       start(url);
     };
 
+    // Back/forward and bfcache restores never pass through start(); make sure no bar lingers.
+    const reset = () => {
+      clear();
+      document.documentElement.removeAttribute("data-nav-pending");
+      setProgress(null);
+    };
+
     document.addEventListener("click", onClick, true);
     document.addEventListener("submit", onSubmit, true);
+    window.addEventListener("popstate", reset);
+    window.addEventListener("pageshow", reset);
     return () => {
+      window.removeEventListener("popstate", reset);
+      window.removeEventListener("pageshow", reset);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("submit", onSubmit, true);
       clear();

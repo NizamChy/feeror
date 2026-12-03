@@ -3,7 +3,9 @@
 import { Heart, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useOverlay } from "@/lib/use-overlay";
 import { useWishlist } from "@/lib/wishlist";
 
 /** Sticky header bar that gains a hairline shadow once the page scrolls. */
@@ -32,8 +34,7 @@ export function NavLink({ href, label }: { href: string; label: string }) {
   const pathname = usePathname();
   const gender = useSearchParams().get("gender");
   const [path, query] = href.split("?");
-  const active =
-    path === pathname && (new URLSearchParams(query).get("gender") ?? null) === gender;
+  const active = path === pathname && (new URLSearchParams(query).get("gender") ?? null) === gender;
   return (
     <Link
       href={href}
@@ -57,13 +58,11 @@ export function SearchButton() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useOverlay(open, close);
 
   useEffect(() => {
-    if (!open) return;
-    input.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    if (open) input.current?.focus();
   }, [open]);
 
   return (
@@ -71,64 +70,70 @@ export function SearchButton() {
       <button type="button" aria-label="Search" onClick={() => setOpen(true)} className={iconBtn}>
         <Search size={19} strokeWidth={1.75} />
       </button>
-      {open && (
-        <div
-          className="fixed inset-0 z-50"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Search products"
-        >
-          <button
-            type="button"
-            aria-label="Close search"
-            className="absolute inset-0 animate-fade-in bg-ink/30 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-          />
-          <div className="relative animate-fade-up bg-surface px-4 py-8 shadow-xl sm:px-8">
-            <form
-              className="mx-auto flex max-w-3xl items-center gap-3 border-b border-ink pb-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const q = input.current?.value.trim();
-                setOpen(false);
-                router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
-              }}
-            >
-              <Search size={22} strokeWidth={1.5} className="shrink-0 text-stone" />
-              <input
-                ref={input}
-                name="q"
-                placeholder="Search shirts, panjabi, hoodies…"
-                className="w-full bg-transparent font-display text-2xl outline-none placeholder:text-stone/70 md:text-3xl"
-              />
-              <button
-                type="button"
-                aria-label="Close search"
-                onClick={() => setOpen(false)}
-                className={iconBtn}
+      {/* Portaled to <body>: the header's backdrop-blur would otherwise trap a fixed overlay inside it. */}
+      {open &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 text-ink"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search products"
+          >
+            <button
+              type="button"
+              aria-label="Close search"
+              className="absolute inset-0 h-full w-full animate-fade-in bg-ink/30 backdrop-blur-sm"
+              onClick={() => setOpen(false)}
+            />
+            <div className="relative animate-fade-up bg-surface px-4 py-8 shadow-xl sm:px-8">
+              <form
+                className="mx-auto flex max-w-3xl items-center gap-3 border-b border-ink pb-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = input.current?.value.trim();
+                  setOpen(false);
+                  router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
+                }}
               >
-                <X size={20} strokeWidth={1.75} />
-              </button>
-            </form>
-            <div className="mx-auto mt-5 flex max-w-3xl flex-wrap gap-2 text-sm">
-              <span className="mr-1 py-2 text-stone">Popular:</span>
-              {["Panjabi", "Linen", "Hoodie", "Oxford"].map((t) => (
+                <Search size={22} strokeWidth={1.5} className="shrink-0 text-stone" />
+                <input
+                  ref={input}
+                  name="q"
+                  type="search"
+                  enterKeyHint="search"
+                  aria-label="Search products"
+                  placeholder="Search shirts, panjabi, hoodies…"
+                  className="w-full bg-transparent font-display text-2xl outline-none placeholder:text-stone/70 md:text-3xl"
+                />
                 <button
-                  key={t}
                   type="button"
-                  className="chip"
-                  onClick={() => {
-                    setOpen(false);
-                    router.push(`/shop?q=${encodeURIComponent(t)}`);
-                  }}
+                  aria-label="Close search"
+                  onClick={() => setOpen(false)}
+                  className={iconBtn}
                 >
-                  {t}
+                  <X size={20} strokeWidth={1.75} />
                 </button>
-              ))}
+              </form>
+              <div className="mx-auto mt-5 flex max-w-3xl flex-wrap gap-2 text-sm">
+                <span className="mr-1 py-2 text-stone">Popular:</span>
+                {["Panjabi", "Linen", "Hoodie", "Oxford"].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      setOpen(false);
+                      router.push(`/shop?q=${encodeURIComponent(t)}`);
+                    }}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
@@ -163,84 +168,86 @@ export function MobileMenu({
   categories: { name: string; slug: string }[];
 }) {
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useOverlay(open, close);
 
   return (
     <>
       <button
         type="button"
         aria-label="Open menu"
+        aria-expanded={open}
         onClick={() => setOpen(true)}
         className={`${iconBtn} lg:hidden`}
       >
         <Menu size={21} strokeWidth={1.75} />
       </button>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-        >
-          <button
-            type="button"
-            aria-label="Close menu"
-            className="absolute inset-0 animate-fade-in bg-ink/40"
-            onClick={() => setOpen(false)}
-          />
-          <nav
-            onClick={(e) => {
-              if ((e.target as HTMLElement).closest("a")) setOpen(false);
-            }}
-            className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm animate-[drawer-left_0.4s_var(--ease-out-soft)_both] flex-col bg-surface p-6"
+      {/* Portaled to <body>: the header's backdrop-blur would otherwise trap a fixed overlay inside it. */}
+      {open &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[60] text-ink lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
           >
-            <div className="mb-8 flex items-center justify-between">
-              <span className="font-display text-2xl">Menu</span>
-              <button
-                type="button"
-                aria-label="Close menu"
-                onClick={() => setOpen(false)}
-                className={iconBtn}
-              >
-                <X size={20} strokeWidth={1.75} />
-              </button>
-            </div>
-            <ul className="space-y-1">
-              {nav.map((n) => (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    className="block rounded-xl px-3 py-3 font-display text-2xl hover:bg-canvas"
-                  >
-                    {n.label}
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="absolute inset-0 h-full w-full animate-fade-in bg-ink/40"
+              onClick={() => setOpen(false)}
+            />
+            <nav
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("a")) setOpen(false);
+              }}
+              aria-label="Mobile"
+              className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm animate-[drawer-left_0.4s_var(--ease-out-soft)_both] flex-col overflow-y-auto overscroll-contain bg-surface p-6 shadow-xl"
+            >
+              <div className="mb-8 flex items-center justify-between">
+                <span className="font-display text-2xl">Menu</span>
+                <button
+                  type="button"
+                  autoFocus
+                  aria-label="Close menu"
+                  onClick={() => setOpen(false)}
+                  className={iconBtn}
+                >
+                  <X size={20} strokeWidth={1.75} />
+                </button>
+              </div>
+              <ul className="space-y-1">
+                {nav.map((n) => (
+                  <li key={n.href}>
+                    <Link
+                      href={n.href}
+                      className="block rounded-xl px-3 py-3 font-display text-2xl hover:bg-canvas"
+                    >
+                      {n.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-8 mb-3 px-3 text-sm text-stone">Categories</p>
+              <div className="flex flex-wrap gap-2 px-3">
+                {categories.map((c) => (
+                  <Link key={c.slug} href={`/c/${c.slug}`} className="chip">
+                    {c.name}
                   </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 mb-3 px-3 text-sm text-stone">Categories</p>
-            <div className="flex flex-wrap gap-2 px-3">
-              {categories.map((c) => (
-                <Link key={c.slug} href={`/c/${c.slug}`} className="chip">
-                  {c.name}
+                ))}
+              </div>
+              <div className="mt-auto flex gap-3 px-3 pt-8 text-sm">
+                <Link href="/wishlist" className="btn btn-light flex-1">
+                  Wishlist
                 </Link>
-              ))}
-            </div>
-            <div className="mt-auto flex gap-3 px-3 pt-8 text-sm">
-              <Link href="/wishlist" className="btn btn-light flex-1">
-                Wishlist
-              </Link>
-              <Link href="/account" className="btn btn-dark flex-1">
-                Account
-              </Link>
-            </div>
-          </nav>
-        </div>
-      )}
+                <Link href="/account" className="btn btn-dark flex-1">
+                  Account
+                </Link>
+              </div>
+            </nav>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

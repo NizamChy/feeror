@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { CircleAlert, CircleCheck, Info, Lock, LoaderCircle } from "lucide-react";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@feeror/core";
 import { btnPrimary, Field, inputCls } from "@/components/ui";
@@ -17,7 +17,14 @@ export function StatusForm({ orderId, options }: { orderId: string; options: Ord
     );
   }
   return (
-    <form action={action} className="space-y-4">
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+    >
       <input type="hidden" name="orderId" value={orderId} />
       <Field label="New status">
         <select name="to" className={inputCls} defaultValue={options[0]}>
@@ -29,22 +36,29 @@ export function StatusForm({ orderId, options }: { orderId: string; options: Ord
         </select>
       </Field>
       <Field label="Note (optional)">
-        <textarea name="note" rows={2} placeholder="e.g. confirmed by phone" className={`${inputCls} resize-y`} />
+        <textarea
+          name="note"
+          rows={2}
+          placeholder="e.g. confirmed by phone"
+          className={`${inputCls} resize-y`}
+        />
       </Field>
       {state.error && (
-        <p className="flex items-center gap-1.5 text-sm text-oxide">
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-oxide">
           <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
           {state.error}
         </p>
       )}
       {state.ok && (
-        <p className="flex animate-fade-in items-center gap-1.5 text-sm text-success">
+        <p role="status" className="flex animate-fade-in items-center gap-1.5 text-sm text-success">
           <CircleCheck size={16} strokeWidth={1.75} aria-hidden />
           Status updated.
         </p>
       )}
       <button disabled={pending} className={`${btnPrimary} w-full`}>
-        {pending && <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />}
+        {pending && (
+          <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />
+        )}
         {pending ? "Saving…" : "Update status"}
       </button>
       <p className="flex gap-1.5 text-xs text-stone">

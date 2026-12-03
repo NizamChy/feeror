@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BD_LOCATIONS, isValidLocation } from "./bd-locations.ts";
-import { addToCart, cartCount, parseCart, setLineQty } from "./cart.ts";
+import { addToCart, CartError, cartCount, parseCart, setLineQty } from "./cart.ts";
 import { canTransition, restocksOn } from "./order-status.ts";
 import { normalizeBdPhone } from "./phone.ts";
 import { computeTotals, shippingFee, variantLabel, variantMatrix } from "./pricing.ts";
@@ -63,17 +63,46 @@ describe("cart", () => {
     ).toEqual([{ v: A, q: 5 }]);
   });
 
+  it("keeps good lines when one line is bad", () => {
+    expect(
+      parseCart(
+        JSON.stringify([
+          { v: A, q: 2 },
+          { v: B, q: null },
+          { v: "x", q: 1 },
+        ]),
+      ),
+    ).toEqual([{ v: A, q: 2 }]);
+  });
+
   it("adds, updates, removes and counts", () => {
     let c = addToCart([], A, 1);
     c = addToCart(c, B, 2);
-    c = addToCart(c, A, 20);
+    c = addToCart(c, A, 9);
     expect(c).toEqual([
       { v: A, q: 10 },
       { v: B, q: 2 },
     ]);
+    c = setLineQty(c, B, 50);
+    expect(c).toEqual([
+      { v: A, q: 10 },
+      { v: B, q: 10 },
+    ]);
+    expect(setLineQty(c, B, Number.NaN)).toEqual(c);
     c = setLineQty(c, A, 0);
-    expect(c).toEqual([{ v: B, q: 2 }]);
-    expect(cartCount(c)).toBe(2);
+    expect(c).toEqual([{ v: B, q: 10 }]);
+    expect(cartCount(c)).toBe(10);
+  });
+
+  it("refuses instead of silently dropping or capping", () => {
+    expect(() => addToCart([{ v: A, q: 10 }], A, 1)).toThrow(CartError);
+    expect(() => addToCart([], "not-a-uuid", 1)).toThrow(CartError);
+    const full = Array.from({ length: 30 }, (_, i) => ({
+      v: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+      q: 1,
+    }));
+    expect(() => addToCart(full, A, 1)).toThrow(/full/);
+    expect(addToCart([], A, Number.NaN)).toEqual([{ v: A, q: 1 }]);
   });
 });
 

@@ -29,7 +29,7 @@
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-fade-up: fade-up 0.7s var(--ease-out-soft) both;
+  --animate-fade-up: fade-up 0.7s var(--ease-out-soft) backwards;
   --animate-fade-in: fade-in 0.5s ease both;
   --animate-sway: sway 3.2s ease-in-out infinite;
   --animate-spin-slow: spin 18s linear infinite;

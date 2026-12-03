@@ -9,11 +9,11 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@feeror/ui", "@feeror/core", "@feeror/db", "@feeror/auth"],
   cacheComponents: true,
   partialPrefetching: true,
+  // Images are resized by their own CDN (Unsplash/Cloudinary) through a custom loader,
+  // so they never use Vercel Image Optimization or its free-plan quota.
   images: {
-    dangerouslyAllowSVG: true,
-    contentDispositionType: "attachment",
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }, { protocol: "https", hostname: "images.unsplash.com" }],
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
   },
   turbopack: {
     rules: {

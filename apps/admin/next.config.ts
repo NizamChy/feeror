@@ -8,10 +8,11 @@ config({ path: resolve(process.cwd(), "../../.env"), quiet: true });
 // The admin is fully dynamic and auth-gated, so Cache Components stays off here.
 const nextConfig: NextConfig = {
   transpilePackages: ["@feeror/ui", "@feeror/core", "@feeror/db", "@feeror/auth"],
-  // Admin thumbnails do not need optimisation; serve images as-is.
+  // Images are resized by their own CDN (Unsplash/Cloudinary) through a custom loader,
+  // so thumbnails stay small without using Vercel Image Optimization.
   images: {
-    unoptimized: true,
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
   },
   turbopack: {
     rules: {

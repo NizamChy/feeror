@@ -38,11 +38,17 @@ export default async function Home() {
     cachedProducts({ sort: "new", limit: 8 }),
     cachedCategories(),
   ]);
+  // Read each category in full (cached) so counts and "from" prices are true, then show 8.
   const byCategory = await Promise.all(
-    categories.map(async (c) => ({
-      category: c,
-      products: await cachedProducts({ categorySlug: c.slug, limit: 8 }),
-    })),
+    categories.map(async (c) => {
+      const all = await cachedProducts({ categorySlug: c.slug, limit: 500 });
+      return {
+        category: c,
+        products: all.slice(0, 8),
+        count: all.length,
+        from: all.length ? Math.min(...all.map((p) => p.minPrice)) : null,
+      };
+    }),
   );
 
   // One piece from every category first, so a single new drop never fills the whole rail.
@@ -60,12 +66,12 @@ export default async function Home() {
     colours: p.colours,
   }));
 
-  const slides: FeaturedSlide[] = byCategory.map(({ category, products }) => ({
+  const slides: FeaturedSlide[] = byCategory.map(({ category, count, from }) => ({
     title: category.name,
-    label: `${products.length} ${products.length === 1 ? "style" : "styles"}`,
+    label: `${count} ${count === 1 ? "style" : "styles"}`,
     image: photoFor(category.slug),
     href: `/c/${category.slug}`,
-    from: products.length ? Math.min(...products.map((p) => p.minPrice)) : null,
+    from,
   }));
 
   const tabs: ProductTab[] = [
@@ -104,7 +110,7 @@ export default async function Home() {
         </div>
         <Reveal>
           <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-            {byCategory.map(({ category, products }) => (
+            {byCategory.map(({ category, count }) => (
               <Link
                 key={category.id}
                 href={`/c/${category.slug}`}
@@ -122,7 +128,7 @@ export default async function Home() {
                   <div>
                     <p className="font-display text-3xl">{category.name}</p>
                     <p className="mt-1 text-sm text-surface/75">
-                      {products.length} {products.length === 1 ? "piece" : "pieces"}
+                      {count} {count === 1 ? "piece" : "pieces"}
                     </p>
                   </div>
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-surface/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-surface group-hover:text-ink">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { btnPrimary } from "./ui";
 
@@ -20,14 +20,24 @@ export function ActionForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   return (
-    <form action={formAction} className={className}>
+    <form
+      className={className}
+      // Submit without React 19's automatic form reset, so typed values survive a validation error.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+        startTransition(() => formAction(fd));
+      }}
+    >
       {children}
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button disabled={pending} className={btnPrimary}>
-          {pending && <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />}
+          {pending && (
+            <LoaderCircle size={16} strokeWidth={1.75} className="animate-spin" aria-hidden />
+          )}
           {pending ? "Saving…" : submitLabel}
         </button>
-        <p role="status" className="text-sm">
+        <p role="status" aria-live="polite" className="text-sm">
           {state.error && (
             <span className="inline-flex items-center gap-1.5 text-oxide">
               <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
