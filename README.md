@@ -2,7 +2,7 @@
 
 *Forged for every day.* A fashion e-commerce platform for Bangladesh: customer storefront, admin panel, and a shared commerce core.
 
-**Live:** [Storefront](https://feeror-store.vercel.app) · [Admin panel](https://feeror-admin.vercel.app)
+**Live:** [Storefront](https://feeror.com) · [Admin panel](https://admin.feeror.com)
 
 ### Demo accounts
 
@@ -60,8 +60,10 @@ Two Vercel projects on the free tier, both built from `main`, sharing one Neon d
 
 | Project | Root | URL | Env vars |
 |---|---|---|---|
-| `feeror-store` | `apps/web` | https://feeror-store.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
-| `feeror-admin` | `apps/admin` | https://feeror-admin.vercel.app | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL` |
+| `feeror-store` | `apps/web` | https://feeror.com (www redirects here) | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
+| `feeror-admin` | `apps/admin` | https://admin.feeror.com | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL` |
+
+Domain `feeror.com` is registered at Spaceship (auto-renew off, expires 2027-12-03, renew by hand) and uses Spaceship nameservers: `A @` and `CNAME www` point to the storefront, `CNAME admin` to the admin. The exact values are on each Vercel project's Domains page. Production env: storefront `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` = `https://feeror.com`; admin `BETTER_AUTH_URL` = `https://admin.feeror.com`, `STOREFRONT_URL` = `https://feeror.com`.
 
 `REVALIDATE_SECRET` must match in both: the admin calls the storefront's `/api/revalidate` after catalog changes.
 
