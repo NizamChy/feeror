@@ -34,11 +34,19 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
       phone: u.phone,
       createdAt: u.createdAt,
       orders: sql<number>`count(${o.id})`.mapWith(Number),
-      spent: sql<number>`coalesce(sum(${o.total}) filter (where ${o.status} not in ('cancelled','returned')), 0)`.mapWith(Number),
+      spent:
+        sql<number>`coalesce(sum(${o.total}) filter (where ${o.status} not in ('cancelled','returned')), 0)`.mapWith(
+          Number,
+        ),
     })
     .from(u)
     .leftJoin(o, eq(o.userId, u.id))
-    .where(and(eq(u.role, "customer"), q ? or(ilike(u.name, `%${q}%`), ilike(u.email, `%${q}%`)) : undefined))
+    .where(
+      and(
+        eq(u.role, "customer"),
+        q ? or(ilike(u.name, `%${q}%`), ilike(u.email, `%${q}%`)) : undefined,
+      ),
+    )
     .groupBy(u.id)
     .orderBy(desc(u.createdAt))
     .limit(200);
@@ -48,14 +56,20 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
       <PageHeader
         title="Customers"
         description="Registered accounts. Guest orders appear under Orders."
-        action={<SearchForm label="Search customers" placeholder="Name or email" defaultValue={q} />}
+        action={
+          <SearchForm label="Search customers" placeholder="Name or email" defaultValue={q} />
+        }
       />
       <div className={tableWrap}>
         {rows.length === 0 ? (
           <EmptyState
             icon={Users}
             title={q ? "No customers match" : "No customers yet"}
-            description={q ? "Try a different name or email." : "Accounts created on the storefront appear here."}
+            description={
+              q
+                ? "Try a different name or email."
+                : "Accounts created on the storefront appear here."
+            }
             action={
               q ? (
                 <Link href="/customers" className={`${btnSecondary} ${btnSm}`}>
@@ -94,9 +108,13 @@ export default async function CustomersPage({ searchParams }: PageProps<"/custom
                       </span>
                     </span>
                   </td>
-                  <td className={`${td} whitespace-nowrap text-stone`}>{r.createdAt.toLocaleDateString("en-GB")}</td>
+                  <td className={`${td} whitespace-nowrap text-stone`}>
+                    {r.createdAt.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka" })}
+                  </td>
                   <td className={`${td} tabular-nums`}>{r.orders}</td>
-                  <td className={`${td} text-right font-medium tabular-nums`}>{formatPrice(r.spent)}</td>
+                  <td className={`${td} text-right font-medium tabular-nums`}>
+                    {formatPrice(r.spent)}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Categories" };
 async function saveCategory(formData: FormData) {
   "use server";
   await requireRole("manager");
-  const data = z
+  const parsed = z
     .object({
       id: z.union([z.uuid(), z.literal("")]),
       name: z.string().trim().min(2).max(60),
@@ -32,13 +32,16 @@ async function saveCategory(formData: FormData) {
       sortOrder: z.coerce.number().int().min(0).max(999),
       isVisible: z.boolean(),
     })
-    .parse({
+    .safeParse({
       id: formData.get("id") ?? "",
       name: formData.get("name"),
       description: formData.get("description") ?? "",
       sortOrder: formData.get("sortOrder") || 0,
       isVisible: formData.get("isVisible") === "on",
     });
+  // The inputs carry the same limits, so this only trips on a tampered request.
+  if (!parsed.success) return;
+  const data = parsed.data;
   const values = {
     name: data.name,
     description: data.description || null,
@@ -68,26 +71,37 @@ export default async function CategoriesPage() {
       description: schema.categories.description,
       sortOrder: schema.categories.sortOrder,
       isVisible: schema.categories.isVisible,
-      products: sql<number>`(select count(*) from products p where p.category_id = ${schema.categories.id})`.mapWith(Number),
+      products:
+        sql<number>`(select count(*) from products p where p.category_id = ${schema.categories.id})`.mapWith(
+          Number,
+        ),
     })
     .from(schema.categories)
     .orderBy(asc(schema.categories.sortOrder), asc(schema.categories.name));
 
-  const cols = "grid grid-cols-[minmax(160px,1.2fr)_minmax(200px,2fr)_76px_64px_72px_88px] items-center gap-3";
+  const cols =
+    "grid grid-cols-[minmax(160px,1.2fr)_minmax(200px,2fr)_76px_64px_72px_88px] items-center gap-3";
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Categories" description="Categories appear in the storefront menu and filters." />
+      <PageHeader
+        title="Categories"
+        description="Categories appear in the storefront menu and filters."
+      />
       <div className={`${card} animate-fade-up overflow-x-auto`}>
         {categories.length === 0 ? (
           <EmptyState
             icon={FolderTree}
             title="No categories yet"
-            description={canEdit ? "Add your first category below." : "A manager can add categories."}
+            description={
+              canEdit ? "Add your first category below." : "A manager can add categories."
+            }
           />
         ) : (
           <div className="min-w-[720px]">
-            <div className={`${cols} border-b border-line px-5 py-3 text-xs font-medium text-stone`}>
+            <div
+              className={`${cols} border-b border-line px-5 py-3 text-xs font-medium text-stone`}
+            >
               <span>Name</span>
               <span>Description</span>
               <span>Order</span>
@@ -103,15 +117,21 @@ export default async function CategoriesPage() {
                     <span>
                       <input
                         name="name"
+                        required
+                        minLength={2}
+                        maxLength={60}
                         defaultValue={c.name}
                         disabled={!canEdit}
                         aria-label={`Name for ${c.name}`}
                         className={`${inputSm} font-medium disabled:bg-transparent`}
                       />
-                      <span className="mt-1 block pl-1 font-mono text-[11px] text-stone">/c/{c.slug}</span>
+                      <span className="mt-1 block pl-1 font-mono text-[11px] text-stone">
+                        /c/{c.slug}
+                      </span>
                     </span>
                     <input
                       name="description"
+                      maxLength={300}
                       defaultValue={c.description ?? ""}
                       disabled={!canEdit}
                       aria-label={`Description for ${c.name}`}
@@ -120,6 +140,8 @@ export default async function CategoriesPage() {
                     <input
                       name="sortOrder"
                       type="number"
+                      min={0}
+                      max={999}
                       defaultValue={c.sortOrder}
                       disabled={!canEdit}
                       aria-label={`Sort order for ${c.name}`}
@@ -135,7 +157,9 @@ export default async function CategoriesPage() {
                     />
                     <span className="text-stone tabular-nums">{c.products}</span>
                     {canEdit ? (
-                      <SubmitButton className={`${btnSecondary} !px-4 !py-2 !text-xs`}>Save</SubmitButton>
+                      <SubmitButton className={`${btnSecondary} !px-4 !py-2 !text-xs`}>
+                        Save
+                      </SubmitButton>
                     ) : (
                       <span />
                     )}
@@ -156,16 +180,34 @@ export default async function CategoriesPage() {
           >
             <input type="hidden" name="id" value="" />
             <Field label="Name">
-              <input name="name" required className={inputCls} />
+              <input name="name" required minLength={2} maxLength={60} className={inputCls} />
             </Field>
             <Field label="Description">
-              <input name="description" placeholder="Optional" className={inputCls} />
+              <input
+                name="description"
+                maxLength={300}
+                placeholder="Optional"
+                className={inputCls}
+              />
             </Field>
             <Field label="Order">
-              <input name="sortOrder" type="number" defaultValue={categories.length + 1} className={inputCls} />
+              <input
+                name="sortOrder"
+                type="number"
+                min={0}
+                max={999}
+                defaultValue={categories.length + 1}
+                className={inputCls}
+              />
             </Field>
             <label className="flex h-[46px] items-center gap-2 text-sm">
-              <input name="isVisible" type="checkbox" defaultChecked className="h-4 w-4 accent-ink" /> Visible
+              <input
+                name="isVisible"
+                type="checkbox"
+                defaultChecked
+                className="h-4 w-4 accent-ink"
+              />{" "}
+              Visible
             </label>
             <SubmitButton className={btnPrimary} pendingLabel="Adding" doneLabel="Added">
               <Plus size={18} strokeWidth={1.75} aria-hidden />

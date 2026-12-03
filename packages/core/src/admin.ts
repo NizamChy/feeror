@@ -17,22 +17,30 @@ export async function changeOrderStatus(params: {
 }) {
   const { orderId, to, actorId, note } = params;
   await db.transaction(async (tx: Tx) => {
-    const [order] = await tx
-      .select()
-      .from(orders)
-      .where(eq(orders.id, orderId))
-      .for("update");
+    const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
     if (!order) throw new AdminError("Order not found");
     if (!canTransition(order.status, to)) {
       throw new AdminError(`Cannot move an order from ${order.status} to ${to}`);
     }
 
+    // Keep the order's and the payment record's status in step with the order:
+    // COD is paid on delivery, a cancelled unpaid order's payment never happens,
+    // and a returned paid order is refunded.
     const paymentStatus =
-      to === "delivered" && order.paymentMethod === "cod" ? "paid" : order.paymentStatus;
+      to === "delivered" && order.paymentMethod === "cod"
+        ? "paid"
+        : to === "returned" && order.paymentStatus === "paid"
+          ? "refunded"
+          : order.paymentStatus;
+    const paymentRecordStatus =
+      to === "cancelled" && order.paymentStatus !== "paid" ? "failed" : paymentStatus;
 
     await tx.update(orders).set({ status: to, paymentStatus }).where(eq(orders.id, orderId));
-    if (paymentStatus !== order.paymentStatus) {
-      await tx.update(payments).set({ status: paymentStatus }).where(eq(payments.orderId, orderId));
+    if (paymentStatus !== order.paymentStatus || paymentRecordStatus !== paymentStatus) {
+      await tx
+        .update(payments)
+        .set({ status: paymentRecordStatus })
+        .where(eq(payments.orderId, orderId));
     }
 
     if (restocksOn(to)) {
@@ -75,12 +83,7 @@ export async function adjustStock(params: {
     const updated = await tx
       .update(productVariants)
       .set({ stock: sql`${productVariants.stock} + ${delta}` })
-      .where(
-        and(
-          eq(productVariants.id, variantId),
-          sql`${productVariants.stock} + ${delta} >= 0`,
-        ),
-      )
+      .where(and(eq(productVariants.id, variantId), sql`${productVariants.stock} + ${delta} >= 0`))
       .returning({ id: productVariants.id });
     if (updated.length === 0) throw new AdminError("Stock cannot go below zero");
     await tx.insert(inventoryMovements).values({ variantId, delta, reason, actorId });
@@ -91,7 +94,10 @@ export async function dashboardStats() {
   const since = sql`date_trunc('day', now() at time zone 'Asia/Dhaka') at time zone 'Asia/Dhaka'`;
   const [today] = await db
     .select({
-      sales: sql<number>`coalesce(sum(${orders.total}) filter (where ${orders.status} not in ('cancelled','returned')), 0)`.mapWith(Number),
+      sales:
+        sql<number>`coalesce(sum(${orders.total}) filter (where ${orders.status} not in ('cancelled','returned')), 0)`.mapWith(
+          Number,
+        ),
       count: sql<number>`count(*)`.mapWith(Number),
     })
     .from(orders)
@@ -136,4 +142,3 @@ export async function topProducts(days = 30, limit = 5) {
     .orderBy(sql`sum(${orderItems.lineTotal}) desc`)
     .limit(limit);
 }
-

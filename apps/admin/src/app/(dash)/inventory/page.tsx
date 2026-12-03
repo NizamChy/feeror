@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { adjustStock, AdminError } from "@feeror/core/admin";
 import { and, asc, db, eq, ilike, or, schema, sql } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { refreshStorefront } from "@/lib/storefront";
-import { Boxes, PackageCheck } from "lucide-react";
+import { Boxes, CircleAlert, PackageCheck } from "lucide-react";
 import {
   btnSecondary,
   btnSm,
@@ -38,20 +39,30 @@ async function adjustAction(formData: FormData) {
       reason: formData.get("reason"),
     });
   if (!parsed.success || parsed.data.delta === 0) return;
+  let failed = false;
   try {
     await adjustStock({ ...parsed.data, actorId: user.id });
   } catch (e) {
     if (!(e instanceof AdminError)) throw e;
+    failed = true;
   }
   revalidatePath("/inventory");
+  if (failed) {
+    // Stock changed since the page loaded (e.g. an order came in): say so instead of failing silently.
+    const back = new URLSearchParams(String(formData.get("back") ?? ""));
+    back.set("error", "below-zero");
+    redirect(`/inventory?${back}`);
+  }
   await refreshStorefront();
 }
 
 export default async function InventoryPage({ searchParams }: PageProps<"/inventory">) {
-  await requireRole("staff");
+  const user = await requireRole("staff");
+  const canEditProducts = user.role !== "staff";
   const sp = await searchParams;
   const low = sp.low === "1";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const back = new URLSearchParams({ ...(low && { low: "1" }), ...(q && { q }) }).toString();
   const v = schema.productVariants;
   const p = schema.products;
 
@@ -82,10 +93,20 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
       <PageHeader title="Inventory" description="Lowest stock first. Every change is logged." />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <nav aria-label="Filter inventory" className="flex flex-wrap gap-2">
-          <Link href="/inventory" className="chip" data-active={!low} aria-current={!low ? "page" : undefined}>
+          <Link
+            href="/inventory"
+            className="chip"
+            data-active={!low}
+            aria-current={!low ? "page" : undefined}
+          >
             All variants
           </Link>
-          <Link href="/inventory?low=1" className="chip" data-active={low} aria-current={low ? "page" : undefined}>
+          <Link
+            href="/inventory?low=1"
+            className="chip"
+            data-active={low}
+            aria-current={low ? "page" : undefined}
+          >
             Low stock
           </Link>
         </nav>
@@ -97,12 +118,27 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
           className="sm:ml-auto"
         />
       </div>
+      {sp.error === "below-zero" && (
+        <p
+          role="alert"
+          className="mb-4 flex items-center gap-2 rounded-xl border border-oxide/30 bg-oxide/5 px-4 py-3 text-sm text-oxide-dark"
+        >
+          <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
+          That change would take stock below zero. The numbers below are current; please try again.
+        </p>
+      )}
       <div className={tableWrap}>
         {rows.length === 0 ? (
           <EmptyState
             icon={low ? PackageCheck : Boxes}
             title={low ? "Nothing is running low" : "No variants found"}
-            description={q ? "Try a different product name or SKU." : low ? "Every active variant is above its low-stock threshold." : undefined}
+            description={
+              q
+                ? "Try a different product name or SKU."
+                : low
+                  ? "Every active variant is above its low-stock threshold."
+                  : undefined
+            }
             action={
               q || low ? (
                 <Link href="/inventory" className={`${btnSecondary} ${btnSm}`}>
@@ -128,9 +164,16 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
                 return (
                   <tr key={r.id} className={tr}>
                     <td className={td}>
-                      <Link href={`/products/${r.productId}`} className="font-medium hover:underline">
-                        {r.title}
-                      </Link>
+                      {canEditProducts ? (
+                        <Link
+                          href={`/products/${r.productId}`}
+                          className="font-medium hover:underline"
+                        >
+                          {r.title}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{r.title}</span>
+                      )}
                     </td>
                     <td className={`${td} whitespace-nowrap`}>{label}</td>
                     <td className={`${td} font-mono text-xs text-stone`}>{r.sku}</td>
@@ -143,7 +186,13 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
                               ? "bg-amber-50 text-amber-900"
                               : "bg-canvas text-ink"
                         }`}
-                        title={r.stock === 0 ? "Out of stock" : r.stock <= r.threshold ? "Low stock" : undefined}
+                        title={
+                          r.stock === 0
+                            ? "Out of stock"
+                            : r.stock <= r.threshold
+                              ? "Low stock"
+                              : undefined
+                        }
                       >
                         {r.stock}
                       </span>
@@ -151,11 +200,15 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
                     <td className={td}>
                       <form action={adjustAction} className="flex items-center gap-2">
                         <input type="hidden" name="variantId" value={r.id} />
+                        <input type="hidden" name="back" value={back} />
                         <input
                           name="delta"
                           type="number"
                           placeholder="+10"
                           required
+                          step={1}
+                          min={-r.stock}
+                          max={100000}
                           aria-label={`Change stock for ${r.title} ${label}`}
                           className={`${inputSm} w-20`}
                         />
@@ -163,7 +216,10 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
                           <option value="restock">Restock</option>
                           <option value="adjustment">Correction</option>
                         </select>
-                        <SubmitButton className={`${btnSecondary} !px-4 !py-2 !text-xs`} doneLabel="Done">
+                        <SubmitButton
+                          className={`${btnSecondary} !px-4 !py-2 !text-xs`}
+                          doneLabel="Done"
+                        >
                           Apply
                         </SubmitButton>
                       </form>

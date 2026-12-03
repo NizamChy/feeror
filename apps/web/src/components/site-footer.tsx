@@ -75,7 +75,7 @@ export function SiteFooter() {
               Considered everyday clothing in honest fabrics, designed and made in Bangladesh.
             </p>
             <p className="mt-6 text-sm text-surface/60">
-              We accept Cash on Delivery, bKash and cards.
+              Cash on Delivery across Bangladesh. bKash and cards coming soon.
             </p>
           </div>
           {columns.map((col) => (

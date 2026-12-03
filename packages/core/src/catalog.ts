@@ -28,17 +28,29 @@ export type ProductCard = {
   inStock: boolean;
 };
 
+/** Ids of a visible category and all its visible descendants, or null if the slug is unknown/hidden. */
+async function categoryTreeIds(slug: string): Promise<string[] | null> {
+  const all = await db.query.categories.findMany({
+    where: eq(categories.isVisible, true),
+    columns: { id: true, slug: true, parentId: true },
+  });
+  const root = all.find((c) => c.slug === slug);
+  if (!root) return null;
+  const ids = [root.id];
+  for (let i = 0; i < ids.length; i++) {
+    for (const c of all) if (c.parentId === ids[i] && !ids.includes(c.id)) ids.push(c.id);
+  }
+  return ids;
+}
+
 /** Storefront listing: active products only, with price range and stock summary. */
 export async function listProducts(filters: ProductFilters = {}): Promise<ProductCard[]> {
   const where = [eq(products.status, "active")];
 
   if (filters.categorySlug) {
-    const cat = await db.query.categories.findFirst({
-      where: eq(categories.slug, filters.categorySlug),
-      with: { children: { columns: { id: true } } },
-    });
-    if (!cat) return [];
-    where.push(inArray(products.categoryId, [cat.id, ...cat.children.map((c) => c.id)]));
+    const ids = await categoryTreeIds(filters.categorySlug);
+    if (!ids) return [];
+    where.push(inArray(products.categoryId, ids));
   }
   if (filters.gender) {
     where.push(or(eq(products.gender, filters.gender), eq(products.gender, "unisex"))!);
@@ -60,7 +72,11 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
       title: products.title,
       createdAt: products.createdAt,
       minPrice,
-      compareAtPrice: sql<number | null>`max(${productVariants.compareAtPrice})`,
+      // Compare-at price of the cheapest variant, so a card never pairs one variant's price
+      // with another variant's (higher) compare-at price.
+      compareAtPrice: sql<
+        number | null
+      >`(array_agg(${productVariants.compareAtPrice} order by ${productVariants.price} asc))[1]`,
       stock: sql<number>`sum(${productVariants.stock})`.mapWith(Number),
       colours: sql<
         string[]
@@ -99,7 +115,8 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
       image: displayImage(imgs[0]?.url),
       hoverImage: displayImage(imgs[1]?.url),
       minPrice: r.minPrice,
-      compareAtPrice: r.compareAtPrice ? Number(r.compareAtPrice) : null,
+      compareAtPrice:
+        r.compareAtPrice && Number(r.compareAtPrice) > r.minPrice ? Number(r.compareAtPrice) : null,
       colours: (r.colours ?? []).filter(Boolean),
       inStock: r.stock > 0,
     };
@@ -146,7 +163,11 @@ export async function getCategoryBySlug(slug: string) {
 /** Distinct sizes and colours on active products, scoped to a category or department (for filters). */
 export async function listFilterValues(scope: { categorySlug?: string; gender?: Gender } = {}) {
   const where = [eq(products.status, "active"), eq(productVariants.isActive, true)];
-  if (scope.categorySlug) where.push(eq(categories.slug, scope.categorySlug));
+  if (scope.categorySlug) {
+    const ids = await categoryTreeIds(scope.categorySlug);
+    if (!ids) return { sizes: [], colours: [] };
+    where.push(inArray(products.categoryId, ids));
+  }
   if (scope.gender)
     where.push(or(eq(products.gender, scope.gender), eq(products.gender, "unisex"))!);
   const rows = await db
@@ -156,7 +177,6 @@ export async function listFilterValues(scope: { categorySlug?: string; gender?: 
     })
     .from(productVariants)
     .innerJoin(products, eq(products.id, productVariants.productId))
-    .leftJoin(categories, eq(categories.id, products.categoryId))
     .where(and(...where));
   const order = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
   const sizes = [...new Set(rows.map((r) => r.size).filter((s): s is string => !!s))].sort(
@@ -168,7 +188,7 @@ export async function listFilterValues(scope: { categorySlug?: string; gender?: 
   return { sizes, colours };
 }
 
-/** Variants for the cart, with their product title and first image. */
+/** Variants for the cart, with their product title and images (to pick the line's colour). */
 export async function getCartVariants(variantIds: string[]) {
   if (variantIds.length === 0) return [];
   const variants = await db.query.productVariants.findMany({
@@ -176,7 +196,7 @@ export async function getCartVariants(variantIds: string[]) {
     with: {
       product: {
         columns: { id: true, title: true, slug: true, status: true },
-        with: { images: { orderBy: (i, { asc }) => [asc(i.position)], limit: 1 } },
+        with: { images: { orderBy: (i, { asc }) => [asc(i.position)] } },
       },
     },
   });

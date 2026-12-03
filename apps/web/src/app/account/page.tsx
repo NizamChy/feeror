@@ -77,7 +77,10 @@ async function Account() {
               >
                 <span className="font-semibold">{o.number}</span>
                 <span className="text-stone">
-                  {o.createdAt.toLocaleDateString("en-GB", { dateStyle: "medium" })}
+                  {o.createdAt.toLocaleDateString("en-GB", {
+                    dateStyle: "medium",
+                    timeZone: "Asia/Dhaka",
+                  })}
                 </span>
                 <span>{o.items.reduce((n, i) => n + i.quantity, 0)} items</span>
                 <span>

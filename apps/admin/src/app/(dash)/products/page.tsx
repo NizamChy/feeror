@@ -25,7 +25,9 @@ export const metadata: Metadata = { title: "Products" };
 const STATUS = ["active", "draft", "archived"] as const;
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
-  await requireRole("staff");
+  const user = await requireRole("staff");
+  // Staff can view the catalogue and manage stock, but editing products needs a manager.
+  const canEdit = user.role !== "staff";
   const sp = await searchParams;
   const status = STATUS.find((s) => s === sp.status);
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
@@ -60,10 +62,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         title="Products"
         description={`${rows.length} products`}
         action={
-          <Link href="/products/new" className={btnPrimary}>
-            <Plus size={18} strokeWidth={1.75} aria-hidden />
-            Add product
-          </Link>
+          canEdit ? (
+            <Link href="/products/new" className={btnPrimary}>
+              <Plus size={18} strokeWidth={1.75} aria-hidden />
+              Add product
+            </Link>
+          ) : undefined
         }
       />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -111,11 +115,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <Link href="/products" className={`${btnSecondary} ${btnSm}`}>
                   Clear filters
                 </Link>
-              ) : (
+              ) : canEdit ? (
                 <Link href="/products/new" className={`${btnPrimary} ${btnSm}`}>
                   Add product
                 </Link>
-              )
+              ) : undefined
             }
           />
         ) : (
@@ -135,7 +139,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <tr key={r.id} className={tr}>
                   <td className={td}>
                     <Link
-                      href={`/products/${r.id}`}
+                      href={
+                        canEdit
+                          ? `/products/${r.id}`
+                          : `/inventory?q=${encodeURIComponent(r.title)}`
+                      }
                       className="group flex min-w-56 items-center gap-3"
                     >
                       <span className="relative grid h-14 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-canvas text-stone">

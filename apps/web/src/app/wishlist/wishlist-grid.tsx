@@ -2,15 +2,36 @@
 
 import { Heart } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 import type { ProductCard as Card } from "@feeror/core/catalog";
 import { ProductCard } from "@/components/product-card";
-import { useWishlist } from "@/lib/wishlist";
+import { useWishlist, useWishlistReady } from "@/lib/wishlist";
 
-export function WishlistGrid({ products }: { products: Card[] }) {
-  const { list } = useWishlist();
+export function WishlistGrid({ products, complete }: { products: Card[]; complete: boolean }) {
+  const { list, prune } = useWishlist();
+  const ready = useWishlistReady();
   const saved = list
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p): p is Card => !!p);
+
+  // Drop saved slugs whose product is gone, so the header count matches what is shown.
+  // Only safe when `products` is the full active catalogue.
+  useEffect(() => {
+    if (complete) prune(new Set(products.map((p) => p.slug)));
+  }, [complete, products, prune]);
+
+  if (!ready) {
+    return (
+      <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4" aria-busy>
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i}>
+            <div className="aspect-[4/5] animate-pulse rounded-2xl bg-surface" />
+            <div className="mt-4 h-4 w-2/3 animate-pulse rounded-full bg-mist" />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (saved.length === 0) {
     return (

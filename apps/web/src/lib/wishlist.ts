@@ -37,17 +37,37 @@ function subscribe(cb: () => void) {
   };
 }
 
+function write(next: string[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // storage unavailable (private mode); nothing to persist
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+const noopSubscribe = () => () => {};
+
+/** False during SSR and hydration, true once the browser's saved list can be read. */
+export function useWishlistReady() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export function useWishlist() {
   const list = useSyncExternalStore(subscribe, read, () => EMPTY);
   const toggle = useCallback((slug: string) => {
     const current = read();
-    const next = current.includes(slug) ? current.filter((s) => s !== slug) : [slug, ...current];
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      // storage unavailable (private mode); nothing to persist
-    }
-    window.dispatchEvent(new Event(EVENT));
+    write(current.includes(slug) ? current.filter((s) => s !== slug) : [slug, ...current]);
   }, []);
-  return { list, has: (slug: string) => list.includes(slug), toggle };
+  /** Forget saved slugs that no longer match a product (renamed or archived). */
+  const prune = useCallback((valid: Set<string>) => {
+    const current = read();
+    const next = current.filter((s) => valid.has(s));
+    if (next.length !== current.length) write(next);
+  }, []);
+  return { list, has: (slug: string) => list.includes(slug), toggle, prune };
 }

@@ -11,14 +11,21 @@ export const cartLineSchema = z.object({
 });
 export type CartLine = z.infer<typeof cartLineSchema>;
 
+/** Parses the cart cookie. Bad lines are skipped one by one, so one bad line never empties the bag. */
 export function parseCart(raw: string | undefined | null): CartLine[] {
   if (!raw) return [];
+  let data: unknown;
   try {
-    const parsed = z.array(cartLineSchema).max(MAX_LINES).safeParse(JSON.parse(raw));
-    return parsed.success ? mergeLines(parsed.data) : [];
+    data = JSON.parse(raw);
   } catch {
     return [];
   }
+  if (!Array.isArray(data)) return [];
+  const lines = data.flatMap((item) => {
+    const line = cartLineSchema.safeParse(item);
+    return line.success ? [line.data] : [];
+  });
+  return mergeLines(lines).slice(0, MAX_LINES);
 }
 
 export function serializeCart(lines: CartLine[]): string {
@@ -31,14 +38,31 @@ function mergeLines(lines: CartLine[]): CartLine[] {
   return [...map].map(([v, q]) => ({ v, q }));
 }
 
+export class CartError extends Error {
+  constructor(
+    message: string,
+    readonly code: "BAG_FULL" | "LINE_LIMIT" | "INVALID",
+  ) {
+    super(message);
+  }
+}
+
+/** Adds a variant to the bag. Throws CartError instead of silently dropping or capping the item. */
 export function addToCart(lines: CartLine[], variantId: string, qty: number): CartLine[] {
-  return mergeLines([...lines, { v: variantId, q: Math.max(1, Math.trunc(qty)) }]).slice(
-    0,
-    MAX_LINES,
-  );
+  const q = Number.isFinite(qty) ? Math.max(1, Math.trunc(qty)) : 1;
+  if (!z.uuid().safeParse(variantId).success) throw new CartError("Invalid item", "INVALID");
+  const existing = lines.find((l) => l.v === variantId);
+  if (!existing && lines.length >= MAX_LINES) {
+    throw new CartError(`Your bag is full (${MAX_LINES} items max)`, "BAG_FULL");
+  }
+  if ((existing?.q ?? 0) + q > MAX_QTY_PER_LINE) {
+    throw new CartError(`You can add up to ${MAX_QTY_PER_LINE} of each item`, "LINE_LIMIT");
+  }
+  return mergeLines([...lines, { v: variantId, q }]);
 }
 
 export function setLineQty(lines: CartLine[], variantId: string, qty: number): CartLine[] {
+  if (!Number.isFinite(qty)) return lines;
   const q = Math.trunc(qty);
   if (q <= 0) return lines.filter((l) => l.v !== variantId);
   return lines.map((l) => (l.v === variantId ? { ...l, q: Math.min(MAX_QTY_PER_LINE, q) } : l));

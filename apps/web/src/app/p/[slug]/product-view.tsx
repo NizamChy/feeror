@@ -3,11 +3,13 @@
 import { Check, HandCoins, RefreshCcw, Ruler, Truck, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { formatPrice } from "@feeror/ui/money";
 import { addToCartAction, type ActionState } from "@/app/actions";
 import { swatchColour } from "@/components/product-card";
 import { WishlistButton } from "@/components/wishlist-button";
+import { useOverlay } from "@/lib/use-overlay";
 
 type Variant = {
   id: string;
@@ -40,6 +42,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
   const [colour, setColour] = useState(colourOpt?.values[0]);
   const [size, setSize] = useState<string | undefined>();
   const [guideOpen, setGuideOpen] = useState(false);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
   const [imageIndex, setImageIndex] = useState(0);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(addToCartAction, {});
 
@@ -102,7 +105,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
             />
           </div>
           {images.length > 1 && (
-            <div className="mt-3 flex gap-3">
+            <div className="no-scrollbar -mx-1 mt-3 flex gap-3 overflow-x-auto px-1 py-1">
               {images.map((img, i) => (
                 <button
                   key={img.url}
@@ -110,17 +113,11 @@ export function ProductView({ product }: { product: ProductViewData }) {
                   onClick={() => setImageIndex(i)}
                   aria-label={`Show image ${i + 1}`}
                   aria-current={i === imageIndex}
-                  className={`relative aspect-[4/5] w-20 overflow-hidden rounded-xl bg-surface transition ${
+                  className={`relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl bg-surface transition ${
                     i === imageIndex ? "ring-2 ring-ink" : "opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <Image
-                    src={img.url}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
+                  <Image src={img.url} alt="" fill sizes="80px" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -267,7 +264,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
       <InfoTabs product={product} />
 
       {guideOpen && product.sizeGuide && (
-        <SizeGuideDialog guide={product.sizeGuide} onClose={() => setGuideOpen(false)} />
+        <SizeGuideDialog guide={product.sizeGuide} onClose={closeGuide} />
       )}
     </>
   );
@@ -351,16 +348,14 @@ function SizeGuideDialog({
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  useOverlay(true, onClose);
   useEffect(() => {
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 grid place-items-center p-4"
+      className="fixed inset-0 z-50 grid place-items-center p-4 text-ink"
       role="dialog"
       aria-modal="true"
       aria-label={guide.name}
@@ -369,9 +364,9 @@ function SizeGuideDialog({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 animate-fade-in bg-ink/40 backdrop-blur-sm"
+        className="absolute inset-0 h-full w-full animate-fade-in bg-ink/40 backdrop-blur-sm"
       />
-      <div className="relative w-full max-w-lg animate-fade-up rounded-3xl bg-surface p-6 shadow-2xl md:p-8">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg animate-fade-up overflow-y-auto overscroll-contain rounded-3xl bg-surface p-6 shadow-2xl md:p-8">
         <div className="mb-5 flex items-center justify-between">
           <p className="font-display text-2xl">{guide.name}</p>
           <button
@@ -413,6 +408,7 @@ function SizeGuideDialog({
         </div>
         {guide.notes && <p className="mt-4 text-sm text-stone">{guide.notes}</p>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

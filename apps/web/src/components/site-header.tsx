@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cartCount } from "@feeror/core";
 import { Logo } from "@feeror/ui/logo";
-import { readCart } from "@/lib/cart";
+import { readAvailableCart } from "@/lib/cart";
 import { cachedCategories } from "@/lib/data";
 import { getUser } from "@/lib/session";
 import {
@@ -28,7 +28,7 @@ const iconBtn =
   "relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-mist";
 
 async function BagLink() {
-  const count = cartCount(await readCart());
+  const count = cartCount(await readAvailableCart());
   return (
     <Link href="/bag" aria-label={`Bag, ${count} items`} className={iconBtn}>
       <ShoppingBag size={19} strokeWidth={1.75} />

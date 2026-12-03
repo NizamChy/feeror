@@ -30,7 +30,10 @@ import { ProductFields } from "../product-fields";
 
 export const metadata: Metadata = { title: "Edit product" };
 
-export default async function EditProductPage({ params, searchParams }: PageProps<"/products/[id]">) {
+export default async function EditProductPage({
+  params,
+  searchParams,
+}: PageProps<"/products/[id]">) {
   const user = await requireRole("manager");
   const { id } = await params;
   const { created } = await searchParams;
@@ -88,7 +91,8 @@ export default async function EditProductPage({ params, searchParams }: PageProp
               sizeGuides={sizeGuides}
             />
             <p className="mt-4 rounded-xl bg-canvas px-4 py-3 text-xs text-iron">
-              Adding a size or colour creates new variants with 0 stock. Removing one hides its variants.
+              Adding a size or colour creates new variants with 0 stock. Removing one hides its
+              variants.
             </p>
           </ActionForm>
         </div>
@@ -118,7 +122,10 @@ export default async function EditProductPage({ params, searchParams }: PageProp
                   {variants.map((v) => {
                     const label = Object.values(v.options).join(" / ") || "Default";
                     return (
-                      <tr key={v.id} className={`transition-opacity ${v.isActive ? "" : "opacity-50"}`}>
+                      <tr
+                        key={v.id}
+                        className={`transition-opacity ${v.isActive ? "" : "opacity-50"}`}
+                      >
                         <td className="py-2.5 pr-3 font-medium whitespace-nowrap">
                           <input type="hidden" name="variantId" value={v.id} />
                           {label}
@@ -152,6 +159,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
                           />
                         </td>
                         <td className="py-2.5 pr-3">
+                          <input type="hidden" name={`stockOrig_${v.id}`} value={v.stock} />
                           <input
                             name={`stock_${v.id}`}
                             type="number"
@@ -186,8 +194,17 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           {product.images.length > 0 && (
             <div className="mb-5 flex flex-wrap gap-3">
               {product.images.map((img) => (
-                <div key={img.id} className="relative h-32 w-24 overflow-hidden rounded-xl bg-canvas">
-                  <Image src={displayImage(img.url)} alt="" fill sizes="96px" className="object-cover" />
+                <div
+                  key={img.id}
+                  className="relative h-32 w-24 overflow-hidden rounded-xl bg-canvas"
+                >
+                  <Image
+                    src={displayImage(img.url)}
+                    alt=""
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                  />
                   {img.colour && (
                     <span className="absolute bottom-1.5 left-1.5 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-ink">
                       {img.colour}
@@ -206,7 +223,9 @@ export default async function EditProductPage({ params, searchParams }: PageProp
               <textarea
                 name="images"
                 rows={Math.max(3, product.images.length)}
-                defaultValue={product.images.map((i) => (i.colour ? `${i.colour} | ${i.url}` : i.url)).join("\n")}
+                defaultValue={product.images
+                  .map((i) => (i.colour ? `${i.colour} | ${i.url}` : i.url))
+                  .join("\n")}
                 className={`${inputCls} font-mono text-xs leading-relaxed`}
               />
             </Field>
@@ -227,10 +246,14 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             <form action={deleteProductAction} className="flex flex-wrap items-center gap-4">
               <input type="hidden" name="id" value={product.id} />
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="confirm" required className="h-4 w-4 accent-oxide" /> I understand
-                this cannot be undone
+                <input type="checkbox" name="confirm" required className="h-4 w-4 accent-oxide" /> I
+                understand this cannot be undone
               </label>
-              <SubmitButton className={`${btnDanger} ${btnSm}`} pendingLabel="Deleting…" doneLabel={null}>
+              <SubmitButton
+                className={`${btnDanger} ${btnSm}`}
+                pendingLabel="Deleting…"
+                doneLabel={null}
+              >
                 Delete product
               </SubmitButton>
             </form>
