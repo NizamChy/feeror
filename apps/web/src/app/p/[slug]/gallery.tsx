@@ -115,7 +115,7 @@ export function Gallery({
               type="button"
               onClick={prev}
               aria-label="Previous image"
-              className={`absolute bottom-4 left-4 ${arrow} ${reveal}`}
+              className={`absolute top-1/2 left-4 -translate-y-1/2 ${arrow} ${reveal}`}
             >
               <ChevronLeft size={20} strokeWidth={2} />
             </button>
@@ -123,7 +123,7 @@ export function Gallery({
               type="button"
               onClick={next}
               aria-label="Next image"
-              className={`absolute right-4 bottom-4 ${arrow} ${reveal}`}
+              className={`absolute top-1/2 right-4 -translate-y-1/2 ${arrow} ${reveal}`}
             >
               <ChevronRight size={20} strokeWidth={2} />
             </button>
