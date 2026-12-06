@@ -4,25 +4,10 @@ import { Suspense } from "react";
 import { cartCount } from "@feeror/core";
 import { Logo } from "@feeror/ui/logo";
 import { readAvailableCart } from "@/lib/cart";
-import { cachedCategories } from "@/lib/data";
+import { cachedMenu } from "@/lib/data";
 import { getUser } from "@/lib/session";
-import {
-  Badge,
-  HeaderFrame,
-  MobileMenu,
-  NavLink,
-  SearchButton,
-  WishlistLink,
-} from "./header-client";
-
-const nav = [
-  { label: "New in", href: "/shop" },
-  { label: "Men", href: "/shop?gender=men" },
-  { label: "Women", href: "/shop?gender=women" },
-  { label: "Kids", href: "/c/kids" },
-  { label: "Panjabi", href: "/c/panjabi" },
-  { label: "Outerwear", href: "/c/outerwear" },
-];
+import { Badge, HeaderFrame, MobileMenu, SearchButton, WishlistLink } from "./header-client";
+import { MegaNav } from "./mega-nav";
 
 const iconBtn =
   "relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-mist";
@@ -65,7 +50,7 @@ async function AccountIcon() {
 const iconFallback = <span className="h-10 w-10" />;
 
 export async function SiteHeader() {
-  const categories = (await cachedCategories()).map((c) => ({ name: c.name, slug: c.slug }));
+  const nav = await cachedMenu();
   return (
     <>
       <div className="bg-canvas text-[13px] text-ink/70">
@@ -88,7 +73,7 @@ export async function SiteHeader() {
       <HeaderFrame>
         <div className="mx-auto grid h-[68px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:grid-cols-[auto_1fr_auto]">
           <div className="flex items-center gap-1 lg:gap-0">
-            <MobileMenu nav={nav} categories={categories} />
+            <MobileMenu nav={nav} />
             <div className="lg:hidden">
               <SearchButton />
             </div>
@@ -99,23 +84,23 @@ export async function SiteHeader() {
           <Link href="/" aria-label="Feeror home" className="lg:hidden">
             <Logo className="h-9 w-auto" />
           </Link>
-          <nav aria-label="Main" className="hidden justify-center gap-9 lg:flex">
-            <Suspense
-              fallback={nav.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="py-2 text-[15px] font-medium text-ink/80"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            >
-              {nav.map((item) => (
-                <NavLink key={item.label} {...item} />
-              ))}
-            </Suspense>
-          </nav>
+          <Suspense
+            fallback={
+              <nav aria-label="Main" className="hidden justify-center gap-8 lg:flex">
+                {nav.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className="py-2 text-[14px] font-medium tracking-wide text-ink/80 uppercase"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            }
+          >
+            <MegaNav items={nav} />
+          </Suspense>
           <div className="flex items-center justify-end gap-0.5">
             <div className="hidden lg:block">
               <SearchButton />

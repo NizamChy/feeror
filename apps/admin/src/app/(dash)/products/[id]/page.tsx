@@ -4,6 +4,7 @@ import { displayImage } from "@feeror/core/demo-photos";
 import { notFound } from "next/navigation";
 import { asc, db, eq, schema } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
+import { categoryOptions } from "@/lib/category-options";
 import { SubmitButton } from "@/components/submit-button";
 import { storefrontUrl } from "@/lib/storefront";
 import { ActionForm } from "@/components/action-form";
@@ -48,7 +49,7 @@ export default async function EditProductPage({
         images: { orderBy: asc(schema.productImages.position) },
       },
     }),
-    db.query.categories.findMany({ orderBy: asc(schema.categories.sortOrder) }),
+    categoryOptions(),
     db.query.sizeGuides.findMany(),
   ]);
   if (!product) notFound();

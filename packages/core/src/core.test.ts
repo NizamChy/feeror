@@ -5,6 +5,12 @@ import { canTransition, restocksOn } from "./order-status.ts";
 import { normalizeBdPhone } from "./phone.ts";
 import { computeTotals, shippingFee, variantLabel, variantMatrix } from "./pricing.ts";
 import { slugify } from "./slug.ts";
+import {
+  buildCategoryTree,
+  categoryAncestry,
+  categoryDescendantIds,
+  flattenCategoryTree,
+} from "./category-tree.ts";
 
 const A = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b";
 const B = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c";
@@ -140,5 +146,43 @@ describe("order status", () => {
     expect(restocksOn("cancelled")).toBe(true);
     expect(restocksOn("returned")).toBe(true);
     expect(restocksOn("shipped")).toBe(false);
+  });
+});
+
+describe("category tree", () => {
+  const flat = [
+    { id: "men", parentId: null, name: "Men" },
+    { id: "shirts", parentId: "men", name: "Shirts" },
+    { id: "oxford", parentId: "shirts", name: "Oxford" },
+    { id: "women", parentId: null, name: "Women" },
+    { id: "orphan", parentId: "hidden", name: "Orphan" },
+  ];
+
+  it("nests children and keeps orphans as roots", () => {
+    const tree = buildCategoryTree(flat);
+    expect(tree.map((n) => n.id)).toEqual(["men", "women", "orphan"]);
+    expect(tree[0]!.children[0]!.children[0]!.id).toBe("oxford");
+  });
+
+  it("flattens depth-first with depth", () => {
+    const rows = flattenCategoryTree(buildCategoryTree(flat));
+    expect(rows.map((r) => `${r.id}:${r.depth}`)).toEqual([
+      "men:0",
+      "shirts:1",
+      "oxford:2",
+      "women:0",
+      "orphan:0",
+    ]);
+  });
+
+  it("walks ancestry and descendants, and survives cycles", () => {
+    expect(categoryAncestry(flat, "oxford").map((c) => c.id)).toEqual(["men", "shirts", "oxford"]);
+    expect(categoryDescendantIds(flat, "men")).toEqual(["men", "shirts", "oxford"]);
+    const loop = [
+      { id: "a", parentId: "b" },
+      { id: "b", parentId: "a" },
+    ];
+    expect(categoryAncestry(loop, "a").map((c) => c.id)).toEqual(["b", "a"]);
+    expect(buildCategoryTree(loop)).toEqual([]);
   });
 });
