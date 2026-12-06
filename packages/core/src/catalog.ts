@@ -1,3 +1,4 @@
+import { categoryDescendantIds } from "./category-tree.ts";
 import { displayImage } from "./demo-photos.ts";
 import { and, asc, desc, eq, ilike, inArray, or, sql, db, schema } from "@feeror/db";
 
@@ -35,12 +36,7 @@ async function categoryTreeIds(slug: string): Promise<string[] | null> {
     columns: { id: true, slug: true, parentId: true },
   });
   const root = all.find((c) => c.slug === slug);
-  if (!root) return null;
-  const ids = [root.id];
-  for (let i = 0; i < ids.length; i++) {
-    for (const c of all) if (c.parentId === ids[i] && !ids.includes(c.id)) ids.push(c.id);
-  }
-  return ids;
+  return root ? categoryDescendantIds(all, root.id) : null;
 }
 
 /** Storefront listing: active products only, with price range and stock summary. */

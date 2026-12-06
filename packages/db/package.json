@@ -13,7 +13,8 @@
     "studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
     "seed": "node scripts/seed.ts",
-    "seed:kids": "node scripts/seed-kids.ts"
+    "seed:kids": "node scripts/seed-kids.ts",
+    "restructure-categories": "node scripts/restructure-categories.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

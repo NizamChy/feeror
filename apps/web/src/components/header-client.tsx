@@ -1,10 +1,11 @@
 "use client";
 
-import { Heart, Menu, Search, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { MenuItem } from "./nav-types";
 import { useOverlay } from "@/lib/use-overlay";
 import { useWishlist } from "@/lib/wishlist";
 
@@ -27,27 +28,6 @@ export function HeaderFrame({ children }: { children: React.ReactNode }) {
     >
       {children}
     </header>
-  );
-}
-
-export function NavLink({ href, label }: { href: string; label: string }) {
-  const pathname = usePathname();
-  const gender = useSearchParams().get("gender");
-  const [path, query] = href.split("?");
-  const active = path === pathname && (new URLSearchParams(query).get("gender") ?? null) === gender;
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className="group relative py-2 text-[15px] font-medium text-ink/80 transition-colors hover:text-ink"
-    >
-      {label}
-      <span
-        className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ink transition-transform duration-300 ease-out ${
-          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-        }`}
-      />
-    </Link>
   );
 }
 
@@ -160,14 +140,9 @@ export function Badge({ n }: { n: number }) {
   );
 }
 
-export function MobileMenu({
-  nav,
-  categories,
-}: {
-  nav: { label: string; href: string }[];
-  categories: { name: string; slug: string }[];
-}) {
+export function MobileMenu({ nav }: { nav: MenuItem[] }) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const close = useCallback(() => setOpen(false), []);
   useOverlay(open, close);
 
@@ -219,23 +194,59 @@ export function MobileMenu({
               <ul className="space-y-1">
                 {nav.map((n) => (
                   <li key={n.href}>
-                    <Link
-                      href={n.href}
-                      className="block rounded-xl px-3 py-3 font-display text-2xl hover:bg-canvas"
-                    >
-                      {n.label}
-                    </Link>
+                    <div className="flex items-center">
+                      <Link
+                        href={n.href}
+                        className="flex-1 rounded-xl px-3 py-3 font-display text-2xl hover:bg-canvas"
+                      >
+                        {n.label}
+                      </Link>
+                      {n.groups.length > 0 && (
+                        <button
+                          type="button"
+                          aria-label={`${expanded === n.href ? "Hide" : "Show"} ${n.label} categories`}
+                          aria-expanded={expanded === n.href}
+                          onClick={() => setExpanded((e) => (e === n.href ? null : n.href))}
+                          className={iconBtn}
+                        >
+                          <ChevronDown
+                            size={20}
+                            strokeWidth={1.75}
+                            className={`transition-transform duration-300 ${
+                              expanded === n.href ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                      )}
+                    </div>
+                    {expanded === n.href && (
+                      <ul className="mb-2 ml-3 animate-fade-in border-l border-line pl-3">
+                        {n.groups.map((g) => (
+                          <li key={g.slug}>
+                            <Link
+                              href={`/c/${g.slug}`}
+                              className="block rounded-lg px-3 py-2.5 text-[15px] font-semibold hover:bg-canvas"
+                            >
+                              {g.name}
+                            </Link>
+                            {g.children.length > 0 && (
+                              <ul className="mb-1 flex flex-wrap gap-2 px-3 pb-2">
+                                {g.children.map((c) => (
+                                  <li key={c.slug}>
+                                    <Link href={`/c/${c.slug}`} className="chip">
+                                      {c.name}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
-              <p className="mt-8 mb-3 px-3 text-sm text-stone">Categories</p>
-              <div className="flex flex-wrap gap-2 px-3">
-                {categories.map((c) => (
-                  <Link key={c.slug} href={`/c/${c.slug}`} className="chip">
-                    {c.name}
-                  </Link>
-                ))}
-              </div>
               <div className="mt-auto flex gap-3 px-3 pt-8 text-sm">
                 <Link href="/wishlist" className="btn btn-light flex-1">
                   Wishlist

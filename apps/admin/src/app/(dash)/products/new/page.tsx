@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { asc, db, schema } from "@feeror/db";
+import { db } from "@feeror/db";
 import { requireRole } from "@/lib/auth";
+import { categoryOptions } from "@/lib/category-options";
 import { ActionForm } from "@/components/action-form";
 import { card, CardHeader, Field, inputCls, PageHeader } from "@/components/ui";
 import { createProductAction } from "../actions";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Add product" };
 export default async function NewProductPage() {
   await requireRole("manager");
   const [categories, sizeGuides] = await Promise.all([
-    db.query.categories.findMany({ orderBy: asc(schema.categories.sortOrder) }),
+    categoryOptions(),
     db.query.sizeGuides.findMany(),
   ]);
 

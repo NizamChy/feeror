@@ -1,8 +1,19 @@
 "use client";
 
-import { Check, HandCoins, RefreshCcw, Ruler, Truck, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  HandCoins,
+  Minus,
+  Plus,
+  RefreshCcw,
+  Ruler,
+  Truck,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatPrice } from "@feeror/ui/money";
@@ -10,6 +21,7 @@ import { addToCartAction, type ActionState } from "@/app/actions";
 import { swatchColour } from "@/components/product-card";
 import { WishlistButton } from "@/components/wishlist-button";
 import { useOverlay } from "@/lib/use-overlay";
+import { Gallery } from "./gallery";
 
 type Variant = {
   id: string;
@@ -36,15 +48,30 @@ export type ProductViewData = {
   } | null;
 };
 
+const MAX_QTY = 10;
+
 export function ProductView({ product }: { product: ProductViewData }) {
+  const router = useRouter();
   const colourOpt = product.options.find((o) => o.name === "Colour");
   const sizeOpt = product.options.find((o) => o.name === "Size");
   const [colour, setColour] = useState(colourOpt?.values[0]);
   const [size, setSize] = useState<string | undefined>();
+  const [qtyWanted, setQty] = useState(1);
   const [guideOpen, setGuideOpen] = useState(false);
   const closeGuide = useCallback(() => setGuideOpen(false), []);
   const [imageIndex, setImageIndex] = useState(0);
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(addToCartAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const [barVisible, setBarVisible] = useState(false);
+
+  // "Buy it now" adds to the bag like "Add to bag", then goes straight to checkout.
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(
+    async (prev, formData) => {
+      const result = await addToCartAction(prev, formData);
+      if (result.ok && formData.get("intent") === "buy") router.push("/checkout");
+      return result;
+    },
+    {},
+  );
 
   const variant = useMemo(
     () =>
@@ -57,149 +84,131 @@ export function ProductView({ product }: { product: ProductViewData }) {
     product.variants.find(
       (v) => v.options.Size === s && (!colourOpt || v.options.Colour === colour),
     )?.stock ?? 0;
+  const maxQty = Math.max(1, Math.min(MAX_QTY, variant?.stock ?? MAX_QTY));
+  // Never ask for more than the chosen variant has in stock.
+  const qty = Math.min(qtyWanted, maxQty);
+
+  // Show the bottom bar once the main buttons have scrolled up out of view.
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) =>
+      setBarVisible(!e!.isIntersecting && e!.boundingClientRect.top < 0),
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const images = product.images.filter((i) => !colour || !i.colour || i.colour === colour);
-  const shown = images[Math.min(imageIndex, images.length - 1)];
   const display =
     variant ?? product.variants.find((v) => v.options.Colour === colour) ?? product.variants[0];
   const off =
     display?.compareAtPrice && display.compareAtPrice > display.price
       ? Math.round((1 - display.price / display.compareAtPrice) * 100)
       : 0;
+  const soldOut = variant?.stock === 0;
+  const canBuy = !!variant && !soldOut && !pending;
+  const addLabel = soldOut ? "Sold out" : sizeOpt && !size ? "Select a size" : "Add to bag";
 
-  const cta = pending
-    ? "Adding…"
-    : sizeOpt && !size
-      ? "Select a size"
-      : variant?.stock === 0
-        ? "Sold out"
-        : `Add to bag${display ? `, ${formatPrice(display.price)}` : ""}`;
+  const pickVariant = (id: string) => {
+    const v = product.variants.find((x) => x.id === id);
+    if (!v) return;
+    if (colourOpt && v.options.Colour !== colour) {
+      setColour(v.options.Colour);
+      setImageIndex(0);
+    }
+    if (sizeOpt) setSize(v.options.Size);
+  };
+  const variantLabel = (v: Variant) =>
+    product.options
+      .map((o) => v.options[o.name])
+      .filter(Boolean)
+      .join(" / ");
+
+  const label = "text-[15px] text-ink/80";
 
   return (
     <>
-      <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        {/* Gallery */}
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14 xl:gap-20">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[radial-gradient(70%_60%_at_50%_45%,#ffffff_0%,#ecebe7_100%)]">
-            {shown && (
-              <Image
-                key={shown.url}
-                src={shown.url}
-                alt={shown.alt ?? product.title}
-                fill
-                priority
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="animate-fade-in object-cover"
-              />
-            )}
-            {off > 0 && (
-              <span className="absolute top-5 left-5 rounded-full bg-oxide px-3 py-1 text-sm font-semibold text-surface">
-                −{off}%
-              </span>
-            )}
-            <WishlistButton
-              slug={product.slug}
-              title={product.title}
-              size={19}
-              className="absolute top-5 right-5 h-11 w-11"
-            />
-          </div>
-          {images.length > 1 && (
-            <div className="no-scrollbar -mx-1 mt-3 flex gap-3 overflow-x-auto px-1 py-1">
-              {images.map((img, i) => (
-                <button
-                  key={img.url}
-                  type="button"
-                  onClick={() => setImageIndex(i)}
-                  aria-label={`Show image ${i + 1}`}
-                  aria-current={i === imageIndex}
-                  className={`relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl bg-surface transition ${
-                    i === imageIndex ? "ring-2 ring-ink" : "opacity-70 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={img.url} alt="" fill sizes="80px" className="object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
+          <Gallery
+            images={images}
+            title={product.title}
+            index={imageIndex}
+            onIndex={setImageIndex}
+            badge={
+              off > 0 && (
+                <span className="pointer-events-none absolute top-4 left-4 bg-oxide px-2.5 py-1 text-xs font-semibold tracking-wide text-surface">
+                  −{off}%
+                </span>
+              )
+            }
+          />
         </div>
 
-        {/* Details */}
-        <div>
-          <h1 className="font-display text-[clamp(2rem,4vw,2.9rem)] leading-[1.08]">
+        <div className="lg:max-w-[560px] lg:pt-2">
+          <h1 className="text-[clamp(1.6rem,2.6vw,2.15rem)] leading-tight font-normal">
             {product.title}
           </h1>
           {display && (
-            <div className="mt-4 flex items-center gap-3">
-              <span className={`text-2xl font-bold tabular-nums ${off ? "text-oxide" : ""}`}>
-                {formatPrice(display.price)}
-              </span>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-[clamp(1.2rem,1.8vw,1.45rem)] tabular-nums">
+              <span className={off ? "text-oxide" : ""}>{formatPrice(display.price)}</span>
               {off > 0 && (
                 <>
-                  <s className="text-stone tabular-nums">{formatPrice(display.compareAtPrice!)}</s>
-                  <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-bold text-surface">
-                    {off}% off
+                  <s className="text-base text-stone">{formatPrice(display.compareAtPrice!)}</s>
+                  <span className="bg-ink px-2 py-0.5 text-xs font-semibold tracking-wide text-surface uppercase">
+                    Sale
                   </span>
                 </>
               )}
             </div>
           )}
-          {product.description && (
-            <p className="mt-5 max-w-prose leading-relaxed text-ink/70">{product.description}</p>
-          )}
-
-          <div className="my-7 h-px bg-line" />
 
           {colourOpt && (
-            <div>
-              <p className="mb-3 text-sm">
-                <span className="font-semibold">Colour:</span>{" "}
-                <span className="text-stone">{colour}</span>
-              </p>
-              <div className="flex flex-wrap gap-3">
+            <fieldset className="mt-7">
+              <legend className={`${label} mb-3`}>
+                Colour: <span className="text-ink">{colour}</span>
+              </legend>
+              <div className="flex flex-wrap gap-2.5">
                 {colourOpt.values.map((c) => (
                   <button
                     key={c}
                     type="button"
                     aria-label={c}
+                    title={c}
                     aria-pressed={colour === c}
                     onClick={() => {
                       setColour(c);
                       setImageIndex(0);
                     }}
-                    className={`grid h-12 w-12 place-items-center rounded-full transition ${
-                      colour === c
-                        ? "ring-2 ring-ink ring-offset-2 ring-offset-canvas"
-                        : "hover:scale-105"
+                    className={`grid h-11 w-11 place-items-center border transition ${
+                      colour === c ? "border-ink" : "border-transparent hover:border-line"
                     }`}
                   >
                     <span
-                      className="h-10 w-10 rounded-full border border-black/10"
+                      className="h-8 w-8 border border-black/10"
                       style={{ background: swatchColour(c) }}
                     />
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
           )}
 
           {sizeOpt && (
-            <div className="mt-7">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-sm">
-                  <span className="font-semibold">Size:</span>{" "}
-                  <span className="text-stone">{size ?? "Select"}</span>
-                </p>
-                {product.sizeGuide && (
-                  <button
-                    type="button"
-                    onClick={() => setGuideOpen(true)}
-                    className="flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-                  >
-                    <Ruler size={16} strokeWidth={1.75} /> Size guide
-                  </button>
-                )}
-              </div>
+            <fieldset className="mt-6">
+              <legend className={`${label} mb-2`}>
+                Size: <span className="text-ink">{size ?? "Select"}</span>
+              </legend>
+              {product.sizeGuide && (
+                <button
+                  type="button"
+                  onClick={() => setGuideOpen(true)}
+                  className="mb-3 flex items-center gap-1.5 text-sm tracking-wide underline underline-offset-4 hover:text-oxide"
+                >
+                  <Ruler size={16} strokeWidth={1.75} /> Size chart
+                </button>
+              )}
               <div className="flex flex-wrap gap-2">
                 {sizeOpt.values.map((s) => {
                   const out = stockFor(s) === 0;
@@ -210,7 +219,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
                       disabled={out}
                       onClick={() => setSize(s)}
                       aria-pressed={size === s}
-                      className={`h-12 min-w-14 rounded-xl border px-4 text-sm font-semibold transition ${
+                      className={`h-11 min-w-11 border px-3.5 text-[15px] transition ${
                         size === s
                           ? "border-ink bg-ink text-surface"
                           : "border-line bg-surface hover:border-ink"
@@ -227,46 +236,218 @@ export function ProductView({ product }: { product: ProductViewData }) {
                   variant.stock <= 3 &&
                   `Only ${variant.stock} left in this size`}
               </p>
-            </div>
+            </fieldset>
           )}
 
-          <form action={formAction} className="mt-4">
+          <form ref={formRef} action={formAction} className="mt-4">
             <input type="hidden" name="variantId" value={variant?.id ?? ""} />
-            <input type="hidden" name="quantity" value="1" />
+            <p className="mb-2 text-sm tracking-[0.12em] text-ink/80 uppercase">Quantity</p>
+            <QtyStepper value={qty} max={maxQty} onChange={setQty} name="quantity" />
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="submit"
+                name="intent"
+                value="add"
+                disabled={!canBuy}
+                className="h-[52px] flex-1 border border-ink text-[15px] tracking-[0.2em] uppercase transition-colors hover:bg-ink hover:text-surface disabled:cursor-not-allowed disabled:border-line disabled:text-stone disabled:hover:bg-transparent"
+              >
+                {pending ? "Adding…" : addLabel}
+              </button>
+              <WishlistButton
+                slug={product.slug}
+                title={product.title}
+                size={19}
+                className="h-[52px] w-[52px] shrink-0 !rounded-none border border-line !shadow-none hover:!scale-100 hover:border-ink"
+              />
+            </div>
             <button
               type="submit"
-              disabled={!variant || variant.stock === 0 || pending}
-              className="btn btn-dark h-14 w-full text-[15px]"
+              name="intent"
+              value="buy"
+              disabled={!canBuy}
+              className="mt-3 h-[52px] w-full bg-ink text-[15px] tracking-[0.12em] text-surface uppercase transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {cta}
+              Buy it now
             </button>
-            <div role="status" className="min-h-12 pt-3 text-sm">
+            <div role="status" className="min-h-10 pt-3 text-sm">
               {state.error && <p className="text-oxide">{state.error}</p>}
               {state.ok && <AddedNotice />}
             </div>
           </form>
 
-          <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm sm:grid-cols-3">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/75">
             {[
               { icon: HandCoins, text: "Cash on Delivery" },
               { icon: Truck, text: "1–4 day delivery" },
               { icon: RefreshCcw, text: "7-day exchange" },
             ].map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5 bg-surface px-4 py-3.5">
-                <Icon size={18} strokeWidth={1.6} className="shrink-0" />
+              <li key={text} className="flex items-center gap-2">
+                <Icon size={17} strokeWidth={1.6} className="shrink-0" />
                 {text}
               </li>
             ))}
           </ul>
+
+          <Details product={product} />
         </div>
       </div>
 
-      <InfoTabs product={product} />
+      <StickyBar
+        visible={barVisible}
+        image={images[0]?.url}
+        title={product.title}
+        variants={product.variants}
+        selected={variant?.id ?? ""}
+        onSelect={pickVariant}
+        labelFor={variantLabel}
+        qty={qty}
+        maxQty={maxQty}
+        onQty={setQty}
+        formAction={formAction}
+        pending={pending}
+        canBuy={canBuy}
+      />
 
       {guideOpen && product.sizeGuide && (
         <SizeGuideDialog guide={product.sizeGuide} onClose={closeGuide} />
       )}
     </>
+  );
+}
+
+function QtyStepper({
+  value,
+  max,
+  onChange,
+  name,
+  compact,
+}: {
+  value: number;
+  max: number;
+  onChange: (n: number) => void;
+  name?: string;
+  compact?: boolean;
+}) {
+  const btn =
+    "grid h-full w-11 place-items-center text-ink/70 transition-colors hover:text-ink disabled:text-stone/40";
+  return (
+    <div className={`inline-flex items-center border border-line ${compact ? "h-11" : "h-[52px]"}`}>
+      <button
+        type="button"
+        aria-label="Decrease quantity"
+        disabled={value <= 1}
+        onClick={() => onChange(Math.max(1, value - 1))}
+        className={btn}
+      >
+        <Minus size={15} strokeWidth={1.75} />
+      </button>
+      <input
+        name={name}
+        aria-label="Quantity"
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => {
+          const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
+          onChange(Number.isNaN(n) ? 1 : Math.min(max, Math.max(1, n)));
+        }}
+        className="h-full w-10 bg-transparent text-center tabular-nums outline-none"
+      />
+      <button
+        type="button"
+        aria-label="Increase quantity"
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + 1))}
+        className={btn}
+      >
+        <Plus size={15} strokeWidth={1.75} />
+      </button>
+    </div>
+  );
+}
+
+function StickyBar({
+  visible,
+  image,
+  title,
+  variants,
+  selected,
+  onSelect,
+  labelFor,
+  qty,
+  maxQty,
+  onQty,
+  formAction,
+  pending,
+  canBuy,
+}: {
+  visible: boolean;
+  image: string | undefined;
+  title: string;
+  variants: Variant[];
+  selected: string;
+  onSelect: (id: string) => void;
+  labelFor: (v: Variant) => string;
+  qty: number;
+  maxQty: number;
+  onQty: (n: number) => void;
+  formAction: (fd: FormData) => void;
+  pending: boolean;
+  canBuy: boolean;
+}) {
+  return (
+    <div
+      inert={!visible}
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md transition-transform duration-300 ease-[var(--ease-out-soft)] ${
+        visible ? "translate-y-0" : "translate-y-full"
+      }`}
+    >
+      <form
+        action={formAction}
+        className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-8"
+      >
+        <input type="hidden" name="variantId" value={selected} />
+        <input type="hidden" name="quantity" value={qty} />
+        {image && (
+          <div className="relative hidden aspect-[4/5] w-11 shrink-0 overflow-hidden bg-mist sm:block">
+            <Image src={image} alt="" fill sizes="44px" className="object-cover" />
+          </div>
+        )}
+        <p className="mr-auto hidden min-w-0 truncate text-[15px] md:block">{title}</p>
+        <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+          <select
+            aria-label="Choose an option"
+            value={selected}
+            onChange={(e) => onSelect(e.target.value)}
+            className="h-11 w-full appearance-none truncate border border-line bg-surface pr-9 pl-3 text-sm"
+          >
+            <option value="" disabled>
+              Select options
+            </option>
+            {variants.map((v) => (
+              <option key={v.id} value={v.id} disabled={v.stock === 0}>
+                {labelFor(v)} – {formatPrice(v.price)}
+                {v.stock === 0 ? " (sold out)" : ""}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={16}
+            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-stone"
+          />
+        </div>
+        <div className="hidden sm:block">
+          <QtyStepper value={qty} max={maxQty} onChange={onQty} compact />
+        </div>
+        <button
+          type="submit"
+          disabled={!canBuy}
+          className="h-11 shrink-0 bg-ink px-5 text-sm tracking-[0.12em] text-surface uppercase transition-opacity hover:opacity-85 disabled:opacity-40 sm:px-8"
+        >
+          {pending ? "Adding…" : "Add to bag"}
+        </button>
+      </form>
+    </div>
   );
 }
 
@@ -284,9 +465,10 @@ function AddedNotice() {
   );
 }
 
-function InfoTabs({ product }: { product: ProductViewData }) {
-  const tabs = [
-    product.description && { key: "details", label: "Details", body: product.description },
+/** Collapsible sections under the buttons; the description starts open. */
+function Details({ product }: { product: ProductViewData }) {
+  const sections = [
+    product.description && { key: "description", label: "Description", body: product.description },
     (product.fabric || product.care) && {
       key: "fabric",
       label: "Fabric & care",
@@ -299,44 +481,23 @@ function InfoTabs({ product }: { product: ProductViewData }) {
       body: "Inside Dhaka ৳70 (free over ৳2,500), 1–2 days. Outside Dhaka ৳130, 2–4 days. Cash on Delivery everywhere. Exchange within 7 days if unworn, with tags on.",
     },
   ].filter(Boolean) as { key: string; label: string; body: string }[];
-  const [key, setKey] = useState(tabs[0]?.key);
-  const tab = tabs.find((t) => t.key === key) ?? tabs[0];
-  if (!tab) return null;
 
   return (
-    <section className="mt-16 overflow-hidden rounded-[24px] bg-surface">
-      <div
-        role="tablist"
-        className="no-scrollbar flex gap-8 overflow-x-auto border-b border-line bg-[#f7f6f3] px-6 md:px-8"
-      >
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={t.key === tab.key}
-            onClick={() => setKey(t.key)}
-            className={`relative shrink-0 py-5 text-[15px] font-medium transition-colors ${
-              t.key === tab.key ? "text-ink" : "text-stone hover:text-ink"
-            }`}
-          >
-            {t.label}
-            <span
-              className={`absolute inset-x-0 bottom-0 h-0.5 bg-ink transition-transform duration-300 ${
-                t.key === tab.key ? "scale-x-100" : "scale-x-0"
-              }`}
+    <div className="mt-8 border-t border-line">
+      {sections.map((s, n) => (
+        <details key={s.key} open={n === 0} className="group border-b border-line">
+          <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-[17px] tracking-[0.08em] [&::-webkit-details-marker]:hidden">
+            {s.label}
+            <ChevronDown
+              size={18}
+              strokeWidth={1.75}
+              className="transition-transform duration-300 group-open:rotate-180"
             />
-          </button>
-        ))}
-      </div>
-      <p
-        key={tab.key}
-        role="tabpanel"
-        className="max-w-3xl animate-fade-in px-6 py-8 leading-relaxed text-ink/75 md:px-8"
-      >
-        {tab.body}
-      </p>
-    </section>
+          </summary>
+          <p className="pb-6 leading-relaxed whitespace-pre-line text-ink/75">{s.body}</p>
+        </details>
+      ))}
+    </div>
   );
 }
 
