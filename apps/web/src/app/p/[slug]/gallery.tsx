@@ -226,27 +226,35 @@ function Viewer({
       <p className="absolute top-5 left-5 text-sm text-stone tabular-nums">
         {index + 1} / {images.length}
       </p>
-      <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3">
-        {many && (
-          <button type="button" onClick={onPrev} aria-label="Previous image" className={round}>
-            <ArrowLeft size={20} strokeWidth={1.75} />
-          </button>
-        )}
+      {many && (
         <button
-          ref={closeRef}
           type="button"
-          onClick={onClose}
-          aria-label="Close viewer"
-          className={round}
+          onClick={onPrev}
+          aria-label="Previous image"
+          className={`absolute top-1/2 left-4 -translate-y-1/2 sm:left-6 ${round}`}
         >
-          <X size={20} strokeWidth={1.75} />
+          <ArrowLeft size={20} strokeWidth={1.75} />
         </button>
-        {many && (
-          <button type="button" onClick={onNext} aria-label="Next image" className={round}>
-            <ArrowRight size={20} strokeWidth={1.75} />
-          </button>
-        )}
-      </div>
+      )}
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={onClose}
+        aria-label="Close viewer"
+        className={`absolute bottom-6 left-1/2 -translate-x-1/2 ${round}`}
+      >
+        <X size={20} strokeWidth={1.75} />
+      </button>
+      {many && (
+        <button
+          type="button"
+          onClick={onNext}
+          aria-label="Next image"
+          className={`absolute top-1/2 right-4 -translate-y-1/2 sm:right-6 ${round}`}
+        >
+          <ArrowRight size={20} strokeWidth={1.75} />
+        </button>
+      )}
     </div>,
     document.body,
   );
