@@ -26,9 +26,9 @@ export function HeroRail({ items }: { items: RailItem[] }) {
     <section className="relative isolate overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,#ffffff_0%,var(--color-canvas)_70%)]">
       <div className="mx-auto max-w-7xl px-4 pt-12 text-center sm:px-8 md:pt-16">
         <p className="animate-fade-up text-[15px] text-stone">Winter 2026 collection</p>
-        <h1 className="mt-3 animate-fade-up font-display text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.02] [animation-delay:80ms]">
+        <h2 className="mt-3 animate-fade-up font-display text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.02] [animation-delay:80ms]">
           Forged for every day.
-        </h1>
+        </h2>
         <p className="mx-auto mt-4 max-w-md animate-fade-up text-[15px] leading-relaxed text-ink/70 [animation-delay:160ms]">
           Honest fabrics, careful cuts. Pick something off the rail.
         </p>

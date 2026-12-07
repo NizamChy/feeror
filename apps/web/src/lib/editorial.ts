@@ -1,3 +1,5 @@
+import type { HeroSlide } from "@/components/home/hero-carousel";
+
 /**
  * Editorial photography (Unsplash licence: free for commercial use, no attribution required).
  * Replace with Feeror's own shoots before launch; keep the shape so pages don't change.
@@ -37,6 +39,70 @@ export const categoryPhoto: Record<string, string> = {
 };
 
 export const photoFor = (slug: string) => categoryPhoto[slug] ?? photo.rack;
+
+/** Slides of the home hero carousel, in order. */
+export const heroSlides: HeroSlide[] = [
+  {
+    eyebrow: "Winter 2026 · Outerwear",
+    title: "Built for the",
+    accent: "colder months.",
+    body: "Shearling-collar jackets, heavyweight fleece and overshirts cut to layer. Warm without the bulk.",
+    image: u("photo-1627637454030-5ddd536e06e5", 1800),
+    alt: "A man in a brown shearling-collar jacket against a stone wall",
+    focus: "50% 30%",
+    label: "Outerwear",
+    cta: { label: "Shop outerwear", href: "/c/outerwear" },
+    secondary: { label: "All menswear", href: "/c/men" },
+  },
+  {
+    eyebrow: "The Eid & wedding edit",
+    title: "Panjabi, done",
+    accent: "properly.",
+    body: "Cotton voile for the heat, jacquard for the evenings that matter. Hidden placket, real side pockets.",
+    image: u("photo-1774527929750-f2f32fbb3b93", 1800),
+    alt: "A man in a white cotton panjabi in a garden",
+    focus: "50% 22%",
+    label: "Panjabi",
+    cta: { label: "Shop panjabi", href: "/c/panjabi" },
+    secondary: { label: "New arrivals", href: "/shop" },
+  },
+  {
+    eyebrow: "Women · Kurti",
+    title: "Colour that",
+    accent: "carries.",
+    body: "Block-printed and embroidered kurtis in breathable cotton, made for long Dhaka afternoons.",
+    image: u("photo-1597983073750-16f5ded1321f", 1800),
+    alt: "A woman in an embroidered kurti walking down a tree-lined path",
+    focus: "50% 38%",
+    label: "Kurti",
+    cta: { label: "Shop kurti", href: "/c/kurti" },
+    secondary: { label: "All womenswear", href: "/c/women" },
+  },
+  {
+    eyebrow: "Women · Quiet essentials",
+    title: "Less noise,",
+    accent: "more wear.",
+    body: "Soft knits, clean tops and easy trousers in the colours you reach for every morning.",
+    image: u("photo-1636153279424-cb5d1e00f5a2", 1800),
+    alt: "A woman in a white knit top against a pale wall",
+    focus: "55% 72%",
+    label: "Essentials",
+    cta: { label: "Shop womenswear", href: "/c/women" },
+    secondary: { label: "Tops", href: "/c/women-tops" },
+  },
+  {
+    eyebrow: "Kids · New season",
+    title: "Small sizes,",
+    accent: "same care.",
+    body: "Soft cotton panjabis, tees and joggers that survive the playground and still look sharp for Eid.",
+    image: u("photo-1686823939646-69f76240e778", 1800),
+    alt: "A small boy in a cream panjabi set",
+    focus: "50% 40%",
+    label: "Kids",
+    cta: { label: "Shop kids", href: "/c/kids" },
+    secondary: { label: "Kids panjabi", href: "/c/kids-panjabi" },
+  },
+];
 
 /** Photographers of the editorial photos above (shown on /credits). */
 export const EDITORIAL_CREDITS = [

@@ -91,7 +91,7 @@ export function FeaturedCarousel({ slides }: { slides: FeaturedSlide[] }) {
           const x = Math.sign(d) * (abs === 0 ? 0 : abs === 1 ? 300 : abs === 2 ? 520 : 690);
           return (
             <div
-              key={s.title}
+              key={s.href}
               aria-hidden={!isActive}
               className="absolute top-0 left-1/2 h-full w-[280px] transition-[transform,opacity] duration-700 ease-[var(--ease-out-soft)] md:w-[340px]"
               style={{
@@ -180,7 +180,7 @@ export function FeaturedCarousel({ slides }: { slides: FeaturedSlide[] }) {
       <div className="mt-5 flex justify-center gap-1.5">
         {slides.map((s, i) => (
           <button
-            key={s.title}
+            key={s.href}
             type="button"
             aria-label={`Show ${s.title}`}
             aria-current={i === active}
