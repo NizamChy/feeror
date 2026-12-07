@@ -3,10 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { BestSellers, type ProductTab } from "@/components/home/best-sellers";
 import { FeaturedCarousel, type FeaturedSlide } from "@/components/home/featured-carousel";
+import { HeroCarousel } from "@/components/home/hero-carousel";
 import { HeroRail } from "@/components/home/hero-rail";
 import { Reveal } from "@/components/reveal";
 import { cachedCategories, cachedProducts } from "@/lib/data";
-import { photo, photoFor } from "@/lib/editorial";
+import { heroSlides, photo, photoFor } from "@/lib/editorial";
 
 /** Sample testimonials for the demo store. Replace with real customer reviews before launch. */
 const reviews = [
@@ -88,6 +89,7 @@ export default async function Home() {
 
   return (
     <>
+      <HeroCarousel slides={heroSlides} />
       <HeroRail items={railItems} />
 
       {/* Shop by category */}
