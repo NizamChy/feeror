@@ -1,11 +1,5 @@
 export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "packed"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "returned";
+  "pending" | "confirmed" | "packed" | "shipped" | "delivered" | "cancelled" | "returned";
 
 /** Allowed status moves. Anything not listed is rejected. */
 export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
