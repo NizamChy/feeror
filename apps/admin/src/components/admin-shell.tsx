@@ -198,7 +198,7 @@ export function AdminShell({
           className="flex h-16 shrink-0 items-center px-6"
           aria-label="Feeror admin home"
         >
-          <Logo className="h-8 w-auto" />
+          <Logo className="h-10 w-auto" />
         </Link>
         <SidebarBody user={user} />
       </aside>
@@ -225,7 +225,7 @@ export function AdminShell({
               }`}
             >
               <div className="flex h-16 shrink-0 items-center justify-between px-5">
-                <Logo className="h-8 w-auto" />
+                <Logo className="h-10 w-auto" />
                 <button
                   type="button"
                   autoFocus
