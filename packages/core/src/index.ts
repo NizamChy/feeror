@@ -7,3 +7,4 @@ export * from "./slug.ts";
 export * from "./category-tree.ts";
 export * from "./order-status.ts";
 export * from "./demo.ts";
+export * from "./contact.ts";
