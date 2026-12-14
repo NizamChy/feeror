@@ -38,7 +38,7 @@ export function PageBanner({
     );
   }
   return (
-    <div className="relative grid overflow-hidden rounded-[28px] bg-[linear-gradient(110deg,#e9e6df_0%,#f4f3ef_60%,#ecebe6_100%)] md:grid-cols-[1fr_1.3fr]">
+    <div className="relative grid overflow-hidden rounded-[28px] bg-[linear-gradient(110deg,#efe5d4_0%,#f8f1e5_60%,#f1e7d8_100%)] md:grid-cols-[1fr_1.3fr]">
       <div className="px-7 py-14 md:px-14 md:py-20">
         <h1 className="animate-fade-up font-display text-[clamp(2.6rem,6vw,5rem)] leading-[0.92] font-bold uppercase">
           {title}

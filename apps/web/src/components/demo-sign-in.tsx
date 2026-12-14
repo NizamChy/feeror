@@ -31,7 +31,7 @@ export function DemoSignIn() {
       <p className="mt-2 text-xs text-stone">
         {DEMO_CUSTOMER.email} · {DEMO_PASSWORD}
       </p>
-      {error && <p className="mt-2 text-sm text-oxide">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </div>
   );
 }

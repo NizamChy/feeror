@@ -271,7 +271,7 @@ export function ProductView({ product }: { product: ProductViewData }) {
               Buy it now
             </button>
             <div role="status" className="min-h-10 pt-3 text-sm">
-              {state.error && <p className="text-oxide">{state.error}</p>}
+              {state.error && <p className="text-danger">{state.error}</p>}
               {state.ok && <AddedNotice />}
             </div>
           </form>

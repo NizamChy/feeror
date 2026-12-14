@@ -136,7 +136,7 @@ export function StatTile({
   return (
     <Link
       href={href}
-      className={`${card} group flex flex-col gap-4 p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_8px_24px_-12px_rgb(18_18_18/0.25)] active:translate-y-0 active:scale-[0.99]`}
+      className={`${card} group flex flex-col gap-4 p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-ink hover:shadow-[0_8px_24px_-12px_rgb(39_15_3/0.25)] active:translate-y-0 active:scale-[0.99]`}
     >
       <span className="flex items-center justify-between">
         <span className="text-sm text-stone">{label}</span>
