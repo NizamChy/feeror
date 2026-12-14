@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getOrderByNumber } from "@feeror/core/checkout";
+import { storeContact } from "@feeror/core/contact";
 import { formatPrice } from "@feeror/ui/money";
 import { placedOrders } from "@/lib/cart";
 import { getUser } from "@/lib/session";
@@ -91,7 +92,25 @@ async function OrderDetails({ params }: { params: Promise<{ number: string }> })
         </div>
       </dl>
 
-      <Link href="/shop" className="btn btn-dark mt-12">
+      <p className="mt-10 text-sm text-iron">
+        Questions about your order? Call{" "}
+        <a
+          href={`tel:${storeContact.phone}`}
+          className="font-medium text-ink underline underline-offset-4"
+        >
+          {storeContact.phoneDisplay}
+        </a>{" "}
+        or email{" "}
+        <a
+          href={`mailto:${storeContact.email}`}
+          className="font-medium text-ink underline underline-offset-4"
+        >
+          {storeContact.email}
+        </a>
+        .
+      </p>
+
+      <Link href="/shop" className="btn btn-dark mt-8">
         Continue shopping
       </Link>
     </>

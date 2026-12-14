@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bodoni_Moda, Plus_Jakarta_Sans } from "next/font/google";
+import { storeContact } from "@feeror/core/contact";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -19,10 +20,34 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Feeror", type: "website", locale: "en_BD" },
 };
 
+const organizationLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Feeror",
+  url: metadata.metadataBase?.toString(),
+  email: storeContact.email,
+  telephone: storeContact.phone,
+  sameAs: [storeContact.facebook],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    telephone: storeContact.phone,
+    email: storeContact.email,
+    areaServed: "BD",
+    availableLanguage: ["en", "bn"],
+  },
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

@@ -1,7 +1,14 @@
-import { HandCoins, RefreshCcw, Ruler, Truck } from "lucide-react";
+import { Facebook, HandCoins, Mail, Phone, RefreshCcw, Ruler, Truck } from "lucide-react";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
+import { storeContact } from "@feeror/core/contact";
 import { Logo } from "@feeror/ui/logo";
+
+const contactLinks = [
+  { icon: Phone, label: storeContact.phoneDisplay, href: `tel:${storeContact.phone}` },
+  { icon: Mail, label: storeContact.email, href: `mailto:${storeContact.email}` },
+  { icon: Facebook, label: "Feeror on Facebook", href: storeContact.facebook, external: true },
+];
 
 const promises = [
   { icon: HandCoins, title: "Cash on Delivery", body: "Pay at your door, in all 64 districts" },
@@ -77,6 +84,20 @@ export function SiteFooter() {
             <p className="mt-6 text-sm text-surface/60">
               Cash on Delivery across Bangladesh. bKash and cards coming soon.
             </p>
+            <ul aria-label="Contact us" className="mt-6 space-y-2.5 text-[15px]">
+              {contactLinks.map(({ icon: Icon, label, href, external }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="inline-flex items-center gap-2.5 text-surface/70 transition-colors hover:text-surface"
+                  >
+                    <Icon size={16} strokeWidth={1.6} aria-hidden />
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           {columns.map((col) => (
             <div key={col.title}>

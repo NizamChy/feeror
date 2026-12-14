@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { storeContact } from "@feeror/core/contact";
 import { db, eq, schema } from "@feeror/db";
 import { Logo } from "@feeror/ui/logo";
 import { formatPrice } from "@feeror/ui/money";
@@ -23,7 +24,11 @@ export default async function InvoicePage({ params }: PageProps<"/orders/[id]/in
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-ink pb-8">
           <div>
             <Logo className="h-9 w-auto print:grayscale" />
-            <p className="mt-3 text-xs text-stone">Dhaka, Bangladesh</p>
+            <p className="mt-3 text-xs leading-relaxed text-stone">
+              Dhaka, Bangladesh
+              <br />
+              {storeContact.phoneDisplay} · {storeContact.email}
+            </p>
           </div>
           <div className="text-right">
             <p className="font-display text-3xl leading-none sm:text-4xl">Invoice</p>
