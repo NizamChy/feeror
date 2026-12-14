@@ -241,7 +241,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         {/* Legibility: text sits over the photo below lg; the cards always sit over it. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-[25] bg-[linear-gradient(180deg,rgb(18_18_18/0.3)_0%,rgb(18_18_18/0)_22%,rgb(18_18_18/0.45)_45%,rgb(18_18_18/0.88)_68%,rgb(18_18_18/0.96)_100%)] lg:bg-[linear-gradient(90deg,rgb(18_18_18/0.55)_0%,rgb(18_18_18/0)_22%),linear-gradient(180deg,rgb(18_18_18/0)_60%,rgb(18_18_18/0.55)_100%)]"
+          className="pointer-events-none absolute inset-0 z-[25] bg-[linear-gradient(180deg,rgb(39_15_3/0.3)_0%,rgb(39_15_3/0)_22%,rgb(39_15_3/0.45)_45%,rgb(39_15_3/0.88)_68%,rgb(39_15_3/0.96)_100%)] lg:bg-[linear-gradient(90deg,rgb(39_15_3/0.55)_0%,rgb(39_15_3/0)_22%),linear-gradient(180deg,rgb(39_15_3/0)_60%,rgb(39_15_3/0.55)_100%)]"
         />
 
         {/* Up next: the following looks as cards. Hidden on phones, where they'd cover the copy. */}
@@ -320,7 +320,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
           <h1 className="hero-rise mt-3 font-display text-[clamp(2.25rem,10.5vw,4.4rem)] sm:mt-4 leading-[0.98] [animation-delay:370ms] lg:text-[clamp(3rem,4.6vw,5.2rem)]">
             {slide.title}
             <br />
-            <em className="text-[#e7ab94]">{slide.accent}</em>
+            <em className="text-gold">{slide.accent}</em>
           </h1>
           <p className="hero-rise mt-4 line-clamp-2 max-w-md text-[14px] sm:mt-5 sm:line-clamp-3 leading-relaxed text-surface/75 [animation-delay:490ms] sm:text-base">
             {slide.body}

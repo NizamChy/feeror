@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <h1 className="font-display text-3xl">Sign in</h1>
       <p className="mt-1.5 mb-7 text-sm text-stone">Use your staff account to manage the store.</p>
       {denied && (
-        <p role="alert" className="mb-5 rounded-xl border border-oxide/30 bg-oxide/5 px-4 py-3 text-sm text-oxide-dark">
+        <p role="alert" className="mb-5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger-dark">
           This account does not have admin access.
         </p>
       )}

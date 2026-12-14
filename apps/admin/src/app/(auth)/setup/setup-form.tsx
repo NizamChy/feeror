@@ -39,7 +39,7 @@ export function SetupForm({ token }: { token: string }) {
         />
       </label>
       {state.error && (
-        <p role="alert" className="text-sm text-oxide">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}

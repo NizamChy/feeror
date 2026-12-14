@@ -199,7 +199,7 @@ export function CheckoutForm({
           </div>
         </dl>
         {state.error && (
-          <p role="alert" className="mt-4 text-sm text-oxide">
+          <p role="alert" className="mt-4 text-sm text-danger">
             {state.error}
           </p>
         )}
@@ -227,7 +227,7 @@ function Field({
     <label className="block min-w-0 text-sm">
       <span className="mb-1.5 block font-medium">{label}</span>
       {children}
-      {error && <span className="mt-1 block text-xs text-oxide">{error}</span>}
+      {error && <span className="mt-1 block text-xs text-danger">{error}</span>}
     </label>
   );
 }

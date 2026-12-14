@@ -29,20 +29,25 @@ Full plan: [`docs/Feeror-Project-Plan.pdf`](docs/Feeror-Project-Plan.pdf)
 | `packages/auth` | Better Auth setup (email + password, staff roles)                                           |
 | `packages/core` | Business rules: pricing, cart, checkout, stock, order status, BD locations                  |
 | `packages/ui`   | Brand tokens (Tailwind v4 theme, pill buttons, fields, chips), ribbon-F logo, money helpers |
-| `brand/`        | Logo source files (SVG); the retired logo is kept in `brand/old/`                           |
+| `brand/`        | Logo source files (SVG); older logos are kept in `brand/old/`                               |
 | `docs/`         | Project plan and decisions                                                                  |
 
 ## Logo
 
-The forged-F logo was replaced by the ribbon-F logo in December 2026. Both keep the brand colours: ink `#121212` and oxide `#A4442A`.
+The logo has changed twice. Older versions are kept in `brand/old/` so they can be compared:
 
-|         | Old: forged F                                                        | New: ribbon F                                                    |
-| ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Logo    | <img src="brand/old/logo.svg" alt="Old Feeror logo" width="260">     | <img src="brand/logo.svg" alt="New Feeror logo" width="260">     |
-| Mark    | <img src="brand/old/logo-mark.svg" alt="Old Feeror mark" width="96"> | <img src="brand/logo-mark.svg" alt="New Feeror mark" width="80"> |
-| Favicon | <img src="brand/old/icon.svg" alt="Old Feeror favicon" width="64">   | <img src="brand/icon.svg" alt="New Feeror favicon" width="64">   |
+- **v1, forged F** (`brand/old/v1-forged/`): the original logo in ink `#121212` and oxide `#A4442A`.
+- **v2, ribbon F** (`brand/old/v2-ribbon/`): introduced in December 2026, with the same colours and a "CLOTHING" subline.
+- **v3, current** (`brand/`): introduced on 14 December 2026. It keeps the ribbon-F shape, drops "CLOTHING", and uses a stitched FEEROR wordmark. Its colours are espresso `#270F03`, champagne gold `#F8D098` and an amber wrap ribbon `#C99449`. These are also the site's theme colours.
 
-The site renders the logo from `packages/ui/src/logo.tsx`; the files in `brand/` are the same artwork for use outside the code.
+|         | v1: forged F                                                                     | v2: ribbon F                                                                     | v3: espresso + gold (current)                                           |
+| ------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Logo    | <img src="brand/old/v1-forged/logo.svg" alt="v1 Feeror logo" width="240">        | <img src="brand/old/v2-ribbon/logo.svg" alt="v2 Feeror logo" width="240">        | <img src="brand/logo.svg" alt="Current Feeror logo" width="260">        |
+| On dark | <img src="brand/old/v1-forged/logo-light.svg" alt="v1 logo on dark" width="240"> | <img src="brand/old/v2-ribbon/logo-light.svg" alt="v2 logo on dark" width="240"> | <img src="brand/logo-light.svg" alt="Current logo on dark" width="260"> |
+| Mark    | <img src="brand/old/v1-forged/logo-mark.svg" alt="v1 Feeror mark" width="96">    | <img src="brand/old/v2-ribbon/logo-mark.svg" alt="v2 Feeror mark" width="80">    | <img src="brand/logo-mark.svg" alt="Current Feeror mark" width="80">    |
+| Favicon | <img src="brand/old/v1-forged/icon.svg" alt="v1 Feeror favicon" width="64">      | <img src="brand/old/v2-ribbon/icon.svg" alt="v2 Feeror favicon" width="64">      | <img src="brand/icon.svg" alt="Current Feeror favicon" width="64">      |
+
+The site renders the logo from `packages/ui/src/logo.tsx`. The files in `brand/` are the same artwork for use outside the code.
 
 ## Getting started
 

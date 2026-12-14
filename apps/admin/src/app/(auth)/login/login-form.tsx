@@ -39,7 +39,7 @@ export function LoginForm({ next }: { next: string }) {
         <input name="password" type="password" required autoComplete="current-password" className="field" />
       </label>
       {error && (
-        <p role="alert" className="flex items-center gap-1.5 text-sm text-oxide">
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
           <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
           {error}
         </p>

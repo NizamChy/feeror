@@ -73,7 +73,7 @@ export function DemoLogins({ next }: { next: string }) {
         Password for all: <code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-iron">{DEMO_PASSWORD}</code>
       </p>
       {error && (
-        <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-oxide">
+        <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-danger">
           <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
           {error}
         </p>

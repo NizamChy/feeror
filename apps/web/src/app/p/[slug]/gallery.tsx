@@ -80,7 +80,7 @@ export function Gallery({
         </div>
       )}
 
-      <div className="group relative aspect-[4/5] overflow-hidden bg-[radial-gradient(70%_60%_at_50%_45%,#ffffff_0%,#ecebe7_100%)]">
+      <div className="group relative aspect-[4/5] overflow-hidden bg-[radial-gradient(70%_60%_at_50%_45%,#ffffff_0%,#f0e6d6_100%)]">
         {shown && (
           <button
             type="button"

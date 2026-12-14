@@ -44,7 +44,7 @@ export function StatusForm({ orderId, options }: { orderId: string; options: Ord
         />
       </Field>
       {state.error && (
-        <p role="alert" className="flex items-center gap-1.5 text-sm text-oxide">
+        <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
           <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
           {state.error}
         </p>

@@ -19,7 +19,7 @@ export default function DashError({
   return (
     <div className="mx-auto max-w-lg">
       <div role="alert" className={`${card} flex flex-col items-center px-6 py-12 text-center`}>
-        <CircleAlert size={28} strokeWidth={1.75} className="text-oxide" aria-hidden />
+        <CircleAlert size={28} strokeWidth={1.75} className="text-danger" aria-hidden />
         <h1 className="mt-4 text-lg font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-stone">
           This page couldn&apos;t load. Your data is safe. Please try again.

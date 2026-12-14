@@ -6,21 +6,25 @@
 @source "./";
 
 @theme {
-  /* Core palette: cool canvas, white surfaces, true ink, iron + oxide from the forge. */
-  --color-ink: #121212;
-  --color-canvas: #f2f2f0;
-  --color-surface: #ffffff;
-  --color-mist: #e9e8e4;
-  --color-line: #e3e2de;
-  --color-stone: #85817a;
-  --color-iron: #2b2d2f;
-  --color-oxide: #a4442a;
-  --color-oxide-dark: #84351f;
+  /* Core palette: warm cream canvas, espresso ink, champagne gold. "oxide" is the readable gold accent on light grounds; "gold" is for dark grounds. */
+  --color-ink: #270f03;
+  --color-canvas: #faf5ec;
+  --color-surface: #fffdf9;
+  --color-mist: #f2e9da;
+  --color-line: #eadfcd;
+  --color-stone: #806a57;
+  --color-iron: #3e1f0e;
+  --color-oxide: #96652c;
+  --color-oxide-dark: #7a5022;
+  --color-gold: #f8d098;
+  --color-amber: #c99449;
   --color-success: #2f7a4f;
+  --color-danger: #b3261e;
+  --color-danger-dark: #8c1d18;
 
   /* Legacy names kept so older classes still resolve. */
-  --color-bone: #f6f5f2;
-  --color-paper: #fafaf8;
+  --color-bone: #fbf6ee;
+  --color-paper: #fdfaf4;
 
   --font-display: var(--font-display-face), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
@@ -173,7 +177,7 @@
   }
   .field:focus {
     border-color: var(--color-ink);
-    box-shadow: 0 0 0 3px rgb(18 18 18 / 0.06);
+    box-shadow: 0 0 0 3px rgb(39 15 3 / 0.06);
   }
 
   .chip {
