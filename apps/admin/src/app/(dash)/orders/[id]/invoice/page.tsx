@@ -23,7 +23,7 @@ export default async function InvoicePage({ params }: PageProps<"/orders/[id]/in
       <div className="mx-auto max-w-2xl bg-surface p-5 text-sm text-ink sm:my-10 sm:rounded-2xl sm:border sm:border-line sm:p-12 print:m-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-ink pb-8">
           <div>
-            <Logo className="h-9 w-auto print:grayscale" />
+            <Logo className="h-11 w-auto print:grayscale" />
             <p className="mt-3 text-xs leading-relaxed text-stone">
               Dhaka, Bangladesh
               <br />

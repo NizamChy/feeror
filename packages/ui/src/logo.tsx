@@ -33,11 +33,11 @@ export function Logo({ tone = "dark", className, title = "Feeror" }: LogoProps) 
   const sub = tone === "dark" ? "#6B6862" : "rgba(255,255,255,.6)";
   return (
     <svg viewBox="0 0 172 48" role="img" aria-label={title} className={className}>
-      <g transform="translate(2 3) scale(0.42)">
+      <g transform="scale(0.48)">
         <MarkPaths ink={ink} />
       </g>
       <text
-        x="48"
+        x="50"
         y="29"
         textLength="120"
         lengthAdjust="spacingAndGlyphs"
@@ -47,7 +47,7 @@ export function Logo({ tone = "dark", className, title = "Feeror" }: LogoProps) 
         FEER<tspan fill={OXIDE}>O</tspan>R
       </text>
       <text
-        x="49"
+        x="51"
         y="42"
         textLength="118"
         lengthAdjust="spacing"

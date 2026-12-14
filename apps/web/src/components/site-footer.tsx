@@ -77,7 +77,7 @@ export function SiteFooter() {
       <div className="overflow-hidden bg-ink text-surface">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-16 pb-10 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
-            <Logo tone="light" className="h-11 w-auto" />
+            <Logo tone="light" className="h-14 w-auto" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-surface/60">
               Considered everyday clothing in honest fabrics, designed and made in Bangladesh.
             </p>

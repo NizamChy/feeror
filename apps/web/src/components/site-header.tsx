@@ -78,11 +78,11 @@ export async function SiteHeader() {
               <SearchButton />
             </div>
             <Link href="/" aria-label="Feeror home" className="hidden lg:block">
-              <Logo className="h-10 w-auto" />
+              <Logo className="h-12 w-auto" />
             </Link>
           </div>
           <Link href="/" aria-label="Feeror home" className="lg:hidden">
-            <Logo className="h-9 w-auto" />
+            <Logo className="h-11 w-auto" />
           </Link>
           <Suspense
             fallback={
