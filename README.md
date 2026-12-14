@@ -1,6 +1,6 @@
 # Feeror
 
-*Forged for every day.* A fashion e-commerce platform for Bangladesh: customer storefront, admin panel, and a shared commerce core.
+_Forged for every day._ A fashion e-commerce platform for Bangladesh: customer storefront, admin panel, and a shared commerce core.
 
 **Live:** [Storefront](https://feeror.com) · [Admin panel](https://admin.feeror.com)
 
@@ -8,12 +8,12 @@
 
 One-click buttons on both sign-in pages. Password for all: `feeror-demo-2026`
 
-| Role | Email | Where |
-|---|---|---|
-| Owner (admin) | owner@feeror.demo | Admin panel |
-| Manager | manager@feeror.demo | Admin panel |
-| Staff | staff@feeror.demo | Admin panel |
-| Customer | customer@feeror.demo | Storefront |
+| Role          | Email                | Where       |
+| ------------- | -------------------- | ----------- |
+| Owner (admin) | owner@feeror.demo    | Admin panel |
+| Manager       | manager@feeror.demo  | Admin panel |
+| Staff         | staff@feeror.demo    | Admin panel |
+| Customer      | customer@feeror.demo | Storefront  |
 
 Recreate them with `npm run seed:demo`. Remove them before a real launch: anyone can sign in with these.
 
@@ -21,16 +21,28 @@ Full plan: [`docs/Feeror-Project-Plan.pdf`](docs/Feeror-Project-Plan.pdf)
 
 ## Structure
 
-| Path | What |
-|---|---|
-| `apps/web` | Customer storefront (Next.js), port 3000 |
-| `apps/admin` | Admin panel (Next.js), port 3001 |
-| `packages/db` | Drizzle ORM schema, migrations, and DB client (PostgreSQL / Neon) |
-| `packages/auth` | Better Auth setup (email + password, staff roles) |
-| `packages/core` | Business rules: pricing, cart, checkout, stock, order status, BD locations |
-| `packages/ui` | Brand tokens (Tailwind v4 theme, pill buttons, fields, chips), forged-F logo, money helpers |
-| `brand/` | Logo source files (SVG) |
-| `docs/` | Project plan and decisions |
+| Path            | What                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `apps/web`      | Customer storefront (Next.js), port 3000                                                    |
+| `apps/admin`    | Admin panel (Next.js), port 3001                                                            |
+| `packages/db`   | Drizzle ORM schema, migrations, and DB client (PostgreSQL / Neon)                           |
+| `packages/auth` | Better Auth setup (email + password, staff roles)                                           |
+| `packages/core` | Business rules: pricing, cart, checkout, stock, order status, BD locations                  |
+| `packages/ui`   | Brand tokens (Tailwind v4 theme, pill buttons, fields, chips), ribbon-F logo, money helpers |
+| `brand/`        | Logo source files (SVG); the retired logo is kept in `brand/old/`                           |
+| `docs/`         | Project plan and decisions                                                                  |
+
+## Logo
+
+The forged-F logo was replaced by the ribbon-F logo in December 2026. Both keep the brand colours: ink `#121212` and oxide `#A4442A`.
+
+|         | Old: forged F                                                        | New: ribbon F                                                    |
+| ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Logo    | <img src="brand/old/logo.svg" alt="Old Feeror logo" width="260">     | <img src="brand/logo.svg" alt="New Feeror logo" width="260">     |
+| Mark    | <img src="brand/old/logo-mark.svg" alt="Old Feeror mark" width="96"> | <img src="brand/logo-mark.svg" alt="New Feeror mark" width="80"> |
+| Favicon | <img src="brand/old/icon.svg" alt="Old Feeror favicon" width="64">   | <img src="brand/icon.svg" alt="New Feeror favicon" width="64">   |
+
+The site renders the logo from `packages/ui/src/logo.tsx`; the files in `brand/` are the same artwork for use outside the code.
 
 ## Getting started
 
@@ -58,10 +70,10 @@ Quality gates: `npm run typecheck`, `npm run lint`, `npm test`.
 
 Two Vercel projects on the free tier, both built from `main`, sharing one Neon database:
 
-| Project | Root | URL | Env vars |
-|---|---|---|---|
-| `feeror-store` | `apps/web` | https://feeror.com (www redirects here) | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
-| `feeror-admin` | `apps/admin` | https://admin.feeror.com | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL` |
+| Project        | Root         | URL                                     | Env vars                                                                                             |
+| -------------- | ------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `feeror-store` | `apps/web`   | https://feeror.com (www redirects here) | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL` |
+| `feeror-admin` | `apps/admin` | https://admin.feeror.com                | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BETTER_AUTH_URL`, `STOREFRONT_URL`       |
 
 Domain `feeror.com` is registered at Spaceship (auto-renew off, expires 2027-12-03, renew by hand) and uses Spaceship nameservers: `A @` and `CNAME www` point to the storefront, `CNAME admin` to the admin. The exact values are on each Vercel project's Domains page. Production env: storefront `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` = `https://feeror.com`; admin `BETTER_AUTH_URL` = `https://admin.feeror.com`, `STOREFRONT_URL` = `https://feeror.com`.
 
