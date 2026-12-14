@@ -22,7 +22,7 @@ export type HeroSlide = {
 };
 
 /** How long a slide stays before autoplay moves on, and how long the change takes. */
-const DURATION = 7000;
+const DURATION = 5500;
 const TRANSITION = 1000;
 const EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
 
@@ -54,16 +54,14 @@ function boxWithin(el: Element | null | undefined, stage: Element | null): Box |
  * On phones (no cards shown) slides wipe in from the side instead.
  *
  * Autoplay is driven by the progress bar's CSS animation, so the bar and the slide change can
- * never drift apart. It pauses on hover, keyboard focus, off-screen, the pause button and for
- * people who ask for reduced motion.
+ * never drift apart. Hovering, clicking or touching does not stop it; only the pause button,
+ * scrolling it off-screen or a reduced-motion preference does.
  */
 export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const n = slides.length;
   const [index, setIndex] = useState(0);
   const [motion, setMotion] = useState<Motion | null>(null);
   const [userPaused, setUserPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const [reduced, setReduced] = useState(false);
 
@@ -75,7 +73,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const indexRef = useRef(0);
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
-  const paused = userPaused || hovered || focused || !onScreen || reduced;
+  const paused = userPaused || !onScreen || reduced;
   const queue = Array.from({ length: Math.min(3, n - 1) }, (_, k) => (index + 1 + k) % n);
 
   useEffect(() => {
@@ -180,14 +178,6 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       aria-roledescription="carousel"
       aria-label="Featured looks"
       className="relative isolate h-[calc(100svh-104px)] max-h-[900px] min-h-[540px] overflow-hidden sm:min-h-[600px] bg-ink text-surface lg:min-h-[640px]"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={(e) => {
-        if (e.target.matches(":focus-visible")) setFocused(true);
-      }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
-      }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") next();
         if (e.key === "ArrowLeft") prev();
